@@ -30,8 +30,10 @@ if not key:
 frm = re.sub(r"\D", "", cur.get("CALLRAIL_TEXT_FROM", ""))[-10:]
 
 def get(url):
-    out = subprocess.run(["curl", "-sS", "-m", "20", "-H", f'Authorization: Token token="{key}"', url],
-                         capture_output=True, text=True).stdout
+    # The key goes to curl on standard input, so it never appears in the process list.
+    cfg = 'header = "Authorization: Token token=\\"%s\\""\n' % key
+    out = subprocess.run(["curl", "-sS", "-m", "20", "-K", "-", url],
+                         input=cfg, capture_output=True, text=True).stdout
     try:
         return json.loads(out)
     except Exception:
