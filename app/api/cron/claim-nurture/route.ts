@@ -7,6 +7,7 @@ import { runStormJobAlerts } from "@/lib/stormAlerts";
 import { runSkipTrace } from "@/lib/skiptrace";
 import { runAppointmentReminders } from "@/lib/scheduling";
 import { runOnboardingSequence } from "@/lib/onboardingSequence";
+import { outboundAllowed, scheduledJobsOff } from "@/lib/runtimeMode";
 
 /**
  * Drop-off nurture for claim-prep. Run on a schedule (e.g. hourly), a Render
@@ -50,6 +51,7 @@ async function recordRun(detail: Record<string, unknown>, ok = true) {
 }
 
 export async function POST(req: Request) {
+  if (!outboundAllowed()) return scheduledJobsOff();
   const token = req.headers.get("x-admin-token");
   if (!process.env.ADMIN_TOKEN || token !== process.env.ADMIN_TOKEN) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

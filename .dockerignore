@@ -1,0 +1,22 @@
+# Never in an image: secrets, local data, build output, and large local-only assets.
+# Note: a bare *.png or *.pdf matches only the project root, so app/ and
+# public/ images and print/sales/pdf stay in the build context.
+.env
+.env.*
+!.env.example
+.localdb
+.next
+node_modules
+.git
+.claude
+.playwright-mcp
+*.png
+*.pdf
+print/ads
+print/src
+PowerEdge Ad Creatives
+scripts/localdb/data
+supabase
+deploy
+docs
+tsconfig.tsbuildinfo

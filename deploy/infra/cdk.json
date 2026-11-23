@@ -1,0 +1,33 @@
+{
+  "app": "npx tsx bin/app.ts",
+  "watch": {
+    "include": [
+      "bin/**",
+      "lib/**"
+    ]
+  },
+  "context": {
+    "account": "939607418011",
+    "stages": "staging,production",
+    "stagingData": "rds",
+    "outbound-production": "disabled",
+    "plaidEnv": "production",
+    "domains-staging": "staging.poweredgetx.com",
+    "domains-production": "poweredgetx.com,www.poweredgetx.com",
+    "siteUrl-staging": "https://staging.poweredgetx.com",
+    "siteUrl-production": "https://poweredgetx.com",
+    "@aws-cdk/aws-ecs:arnFormatIncludesClusterName": true,
+    "@aws-cdk/aws-ecs:disableExplicitDeploymentControllerForCircuitBreaker": true,
+    "@aws-cdk/aws-ec2:restrictDefaultSecurityGroup": true,
+    "@aws-cdk/aws-iam:minimizePolicies": true,
+    "@aws-cdk/core:target-partitions": [
+      "aws"
+    ],
+    "availability-zones:account=939607418011:region=us-east-2": [
+      "us-east-2a",
+      "us-east-2b",
+      "us-east-2c"
+    ],
+    "@aws-cdk/core:defaultCrossStackReferences": "strong"
+  }
+}

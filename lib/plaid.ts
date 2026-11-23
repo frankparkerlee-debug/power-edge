@@ -1,4 +1,5 @@
 // Minimal Plaid REST helper, no SDK dependency, same fetch pattern as the rest
+import { outboundAllowed, noteSuppressed } from "@/lib/runtimeMode";
 // of the app. Env-gated so the site runs clean until sandbox keys are set:
 //   PLAID_CLIENT_ID, PLAID_SECRET, PLAID_ENV=sandbox|development|production
 //
@@ -23,6 +24,10 @@ export async function plaid<T = Record<string, unknown>>(
   path: string,
   body: Record<string, unknown>,
 ): Promise<T> {
+  if (!outboundAllowed()) {
+    noteSuppressed(`plaid:${path}`);
+    throw new Error("Plaid is off on this host (OUTBOUND_ACTIONS disabled or APP_MODE=staging).");
+  }
   const { client_id, secret, base } = plaidConfig();
   const res = await fetch(`${base}${path}`, {
     method: "POST",

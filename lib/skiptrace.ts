@@ -1,4 +1,5 @@
 // BatchData skip trace, turns storm targets (owner + address) into DIALABLE
+import { outboundAllowed, noteSuppressed } from "@/lib/runtimeMode";
 // rows: phones + DNC flags stored on storm_targets. Runs from the hourly cron,
 // highest-score untraced targets first, capped per run for cost control.
 // Env: BATCHDATA_API_KEY (skip-trace no-ops until set)
@@ -43,6 +44,10 @@ function extractPhones(person: any): Array<{ number: string; dnc: boolean }> {
 }
 
 export async function runSkipTrace(): Promise<{ traced: number; hits: number; ok: boolean }> {
+  if (!outboundAllowed()) {
+    noteSuppressed("batchdata:skiptrace");
+    return { traced: 0, hits: 0, ok: true };
+  }
   const apiKey = process.env.BATCHDATA_API_KEY;
   const url = process.env.SUPABASE_URL;
   if (!apiKey || !url || !process.env.SUPABASE_SERVICE_ROLE_KEY) {

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { refreshPermits } from "@/lib/stormDataRefresh";
+import { outboundAllowed, scheduledJobsOff } from "@/lib/runtimeMode";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
@@ -15,6 +16,7 @@ export const maxDuration = 120;
  * are skipped, as in the original load.
  */
 export async function POST(req: Request) {
+  if (!outboundAllowed()) return scheduledJobsOff();
   const token = req.headers.get("x-admin-token");
   if (!process.env.ADMIN_TOKEN || token !== process.env.ADMIN_TOKEN) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

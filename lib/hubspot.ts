@@ -1,4 +1,5 @@
 import { localDay } from "@/lib/storm";
+import { outboundAllowed } from "@/lib/runtimeMode";
 // HubSpot CRM pipe, every lead (and later, storm-engine target) flows into
 // HubSpot as a contact + a timeline note with the full context. Env-gated:
 //   HUBSPOT_ACCESS_TOKEN   private-app token (Settings → Integrations →
@@ -9,7 +10,8 @@ import { localDay } from "@/lib/storm";
 const API = "https://api.hubapi.com";
 
 export function hubspotEnabled() {
-  return !!process.env.HUBSPOT_ACCESS_TOKEN;
+  // Off on staging and pre-cutover hosts (lib/runtimeMode.ts).
+  return !!process.env.HUBSPOT_ACCESS_TOKEN && outboundAllowed();
 }
 
 function headers() {

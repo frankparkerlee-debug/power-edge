@@ -21,7 +21,10 @@ import {
  * each city we have a page for. Original, dated, updated on its own: the page
  * an answer engine can cite for "did it hail in Plano this year?".
  */
-export const revalidate = 21600;
+// Rendered per request so the page never ships empty from a build that has no
+// database access (a container build carries no secrets). The hail data itself
+// is still cached for 6 hours by the fetch in lib/hailHistory.ts.
+export const dynamic = "force-dynamic";
 
 const SINCE = "2025-08-01T00:00:00Z"; // when PowerEdge started recording reports
 

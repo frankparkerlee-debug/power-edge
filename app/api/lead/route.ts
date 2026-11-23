@@ -4,6 +4,7 @@ import { sendMail } from "@/lib/sendMail";
 import { enqueueLeadSequence } from "@/lib/emails";
 import { scoreLead } from "@/lib/spam";
 import { insertLead } from "@/lib/db";
+import { outboundAllowed, noteSuppressed } from "@/lib/runtimeMode";
 
 
 /**
@@ -228,7 +229,8 @@ export async function POST(req: Request) {
 
       // 1c. Add the lead to the Resend audience for nurture campaigns.
       const audienceId = process.env.RESEND_AUDIENCE_ID;
-      if (audienceId) {
+      if (audienceId && !outboundAllowed()) noteSuppressed("resend:audience-add", lead.email);
+      if (audienceId && outboundAllowed()) {
         try {
           await fetch(`https://api.resend.com/audiences/${audienceId}/contacts`, {
             method: "POST",
@@ -257,7 +259,7 @@ export async function POST(req: Request) {
   // mutations here once the OAuth token is available. Jobber uses a GraphQL API
   // at https://api.getjobber.com/api/graphql with a bearer token. Keeping the
   // shape ready so it's a drop-in.
-  if (process.env.JOBBER_API_TOKEN) {
+  if (process.env.JOBBER_API_TOKEN && outboundAllowed()) {
     // await createJobberRequest(lead);
   }
 
@@ -267,7 +269,8 @@ export async function POST(req: Request) {
   // Messaging) or any other automation. Speed-to-lead by SMS beats email.
   // Set LEAD_WEBHOOK_URL to a Zapier catch-hook (or Make/n8n) URL.
   const webhook = process.env.LEAD_WEBHOOK_URL;
-  if (webhook) {
+  if (webhook && !outboundAllowed()) noteSuppressed("lead-webhook");
+  if (webhook && outboundAllowed()) {
     try {
       await fetch(webhook, {
         method: "POST",

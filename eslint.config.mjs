@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // AWS infrastructure: its own package; synth output is generated code.
+    "deploy/infra/cdk.out/**",
+    "deploy/infra/node_modules/**",
   ]),
 ]);
 

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { apiUser } from "@/lib/auth";
+import { outboundAllowed, noteSuppressed } from "@/lib/runtimeMode";
 
 /**
  * Stop a nurture sequence that has not gone out yet.
@@ -66,6 +67,10 @@ export async function POST(req: Request) {
     ? ((await res.json()) as Array<{ provider_id: string; kind: string }>)
     : [];
 
+  if (!outboundAllowed()) {
+    noteSuppressed("resend:cancel");
+    return NextResponse.json({ ok: false, error: "Email actions are off on this host." }, { status: 503 });
+  }
   let cancelled = 0;
   const alreadyGone: string[] = [];
   for (const r of rows) {

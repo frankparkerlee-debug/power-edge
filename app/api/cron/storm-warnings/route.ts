@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth";
 import { runStormWarnings } from "@/lib/stormWarnings";
+import { outboundAllowed, scheduledJobsOff } from "@/lib/runtimeMode";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +15,7 @@ export const dynamic = "force-dynamic";
  *       replay a past window. Always a dry run: nothing is written or sent.
  */
 export async function POST(req: Request) {
+  if (!outboundAllowed()) return scheduledJobsOff();
   const token = req.headers.get("x-admin-token");
   if (!process.env.ADMIN_TOKEN || token !== process.env.ADMIN_TOKEN) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -23,6 +25,7 @@ export async function POST(req: Request) {
 }
 
 export async function GET(req: Request) {
+  if (!outboundAllowed()) return scheduledJobsOff();
   const url = new URL(req.url);
   const admin = await requireAdmin(url.searchParams.get("key") ?? undefined);
   if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

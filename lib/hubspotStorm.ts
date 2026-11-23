@@ -1,4 +1,5 @@
 import { localDay } from "@/lib/storm";
+import { outboundAllowed, noteSuppressed } from "@/lib/runtimeMode";
 // Storm → HubSpot call tasks. When fresh 1″+ hail lands near an EXISTING
 // HubSpot contact, create a HIGH-priority task ("Call X, hail hit their
 // area") and stamp the contact's storm properties. Runs from the hourly cron;
@@ -61,6 +62,10 @@ export async function runStormContactTasks(): Promise<{
   ok: boolean;
 }> {
   const out = { events: 0, contacts: 0, tasks: 0, ok: true };
+  if (!outboundAllowed()) {
+    noteSuppressed("hubspot:storm-tasks");
+    return out;
+  }
   if (
     !process.env.HUBSPOT_ACCESS_TOKEN ||
     !process.env.SUPABASE_URL ||

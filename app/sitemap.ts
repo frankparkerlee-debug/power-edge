@@ -5,8 +5,10 @@ import { cities } from "@/lib/cities";
 import { guides } from "@/lib/guides";
 import { PAGE_MIN_IN, serviceAreaHail, stormDays } from "@/lib/hailHistory";
 
-// Rebuilt every 6 hours so a new storm day's page is listed the day it happens.
-export const revalidate = 21600;
+// Rendered per request so the page never ships empty from a build that has no
+// database access (a container build carries no secrets). The hail data itself
+// is still cached for 6 hours by the fetch in lib/hailHistory.ts.
+export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = site.url;

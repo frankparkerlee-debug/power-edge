@@ -1,3 +1,4 @@
+import { outboundAllowed, noteSuppressed } from "@/lib/runtimeMode";
 /**
  * The single way this app talks to Resend.
  *
@@ -112,6 +113,11 @@ export async function sendMail(a: SendArgs): Promise<SendResult> {
   // Local test copy only (scripts/localdb/dev.sh): write the message to a file
   // instead of sending it, so a whole email sequence can be run end to end
   // without a single real email leaving the machine.
+  // Staging and pre-cutover hosts: nothing leaves (lib/runtimeMode.ts).
+  if (!outboundAllowed()) {
+    noteSuppressed(`email:${a.kind}`, to);
+    return { ok: true, status: 202, id: "suppressed" };
+  }
   if (process.env.MAIL_SINK && process.env.NODE_ENV !== "production") {
     const { appendFile } = await import("node:fs/promises");
     await appendFile(

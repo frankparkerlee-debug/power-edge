@@ -18,12 +18,11 @@ import {
   type CityHail,
 } from "@/lib/hailHistory";
 
-// The hail history below refreshes every 6 hours; the rest of the page is static.
-export const revalidate = 21600;
+// Rendered per request so the page never ships empty from a build that has no
+// database access (a container build carries no secrets). The hail data itself
+// is still cached for 6 hours by the fetch in lib/hailHistory.ts.
+export const dynamic = "force-dynamic";
 
-export function generateStaticParams() {
-  return cities.map((c) => ({ city: c.slug }));
-}
 
 export async function generateMetadata({
   params,

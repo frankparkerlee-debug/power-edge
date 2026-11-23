@@ -1,0 +1,21 @@
+{
+  "name": "liftoffsoon-poweredge-infra",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AWS CDK infrastructure for the PowerEdge web app (IdeaWorx account, Lift Off Soon, us-east-2). Separate from the app's own package.json.",
+  "scripts": {
+    "build": "tsc --noEmit",
+    "synth": "cdk synth",
+    "diff": "cdk diff"
+  },
+  "dependencies": {
+    "aws-cdk-lib": "2.275.0",
+    "constructs": "10.8.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "aws-cdk": "2.1148.0",
+    "tsx": "4.20.6",
+    "typescript": "5.9.3"
+  }
+}

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { runStormWatch } from "@/lib/storm";
 import { generateStormTargets } from "@/lib/parcels";
+import { outboundAllowed, scheduledJobsOff } from "@/lib/runtimeMode";
 
 /**
  * Storm engine ingest. The hourly claim-nurture cron chains this automatically,
@@ -11,6 +12,7 @@ import { generateStormTargets } from "@/lib/parcels";
  *                                                  homeowner targets (storm_targets)
  */
 export async function POST(req: Request) {
+  if (!outboundAllowed()) return scheduledJobsOff();
   const token = req.headers.get("x-admin-token");
   if (!process.env.ADMIN_TOKEN || token !== process.env.ADMIN_TOKEN) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

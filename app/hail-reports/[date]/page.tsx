@@ -23,10 +23,11 @@ import {
  * Only days with hail 1 inch or larger get a page. This is what people search
  * the morning after ("hail Keller April 28").
  */
-export const revalidate = 21600;
-export const dynamicParams = true;
+// Rendered per request so the page never ships empty from a build that has no
+// database access (a container build carries no secrets). The hail data itself
+// is still cached for 6 hours by the fetch in lib/hailHistory.ts.
+export const dynamic = "force-dynamic";
 
-const SINCE = "2025-08-01T00:00:00Z";
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 async function load(date: string) {
@@ -41,10 +42,6 @@ async function load(date: string) {
   return { day, reports: [...reports].sort((a, b) => (b.magnitude ?? 0) - (a.magnitude ?? 0)) };
 }
 
-export async function generateStaticParams() {
-  const days = stormDays(await serviceAreaHail(SINCE));
-  return days.filter((d) => d.maxIn >= PAGE_MIN_IN).map((d) => ({ date: d.date }));
-}
 
 export async function generateMetadata({ params }: { params: Promise<{ date: string }> }): Promise<Metadata> {
   const { date } = await params;
