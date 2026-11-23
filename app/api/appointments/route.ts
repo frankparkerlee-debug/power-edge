@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { refuseTestOnLive } from "@/lib/testSubmission";
 import {
   availableSlots,
   bookSlot,
@@ -52,6 +53,9 @@ export async function POST(req: Request) {
   if (String(body.company_website || "").trim()) {
     return NextResponse.json({ ok: true, booked: true });
   }
+
+  const testEntry = refuseTestOnLive(req, body, "booking");
+  if (testEntry) return testEntry;
 
   // Durable cap. Every slot taken is one a real homeowner can no longer have,
   // so this has to survive restarts and hold across instances.

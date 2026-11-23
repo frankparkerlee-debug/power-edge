@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { refuseTestOnLive } from "@/lib/testSubmission";
 import { site } from "@/lib/site";
 import { sendMail } from "@/lib/sendMail";
 import { enqueueLeadSequence } from "@/lib/emails";
@@ -36,6 +37,9 @@ export async function POST(req: Request) {
   if (body.company_website) {
     return NextResponse.json({ ok: true });
   }
+
+  const testEntry = refuseTestOnLive(req, body, "lead");
+  if (testEntry) return testEntry;
 
   const name = (body.name || "").trim();
   const phone = (body.phone || "").trim();

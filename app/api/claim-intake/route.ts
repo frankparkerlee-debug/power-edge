@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { refuseTestOnLive } from "@/lib/testSubmission";
 import { upsertClaimIntake, type ClaimIntake } from "@/lib/db";
 import { sendClaimComplete } from "@/lib/emails";
 import { site } from "@/lib/site";
@@ -18,6 +19,8 @@ export async function POST(req: Request) {
   }
 
   const s = (k: string) => String(body[k] ?? "").trim();
+  const testEntry = refuseTestOnLive(req, { name: s("name"), email: s("email"), phone: s("phone") }, "claim-intake");
+  if (testEntry) return testEntry;
   const id = s("id");
   if (!id) return NextResponse.json({ error: "Missing id" }, { status: 422 });
 

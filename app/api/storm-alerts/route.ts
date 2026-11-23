@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { refuseTestOnLive } from "@/lib/testSubmission";
 import { currentUser } from "@/lib/auth";
 import { geocode } from "@/lib/geocode";
 import { burst, clientIp, tooMany } from "@/lib/rateLimit";
@@ -46,6 +47,13 @@ export async function POST(req: Request) {
   if (String(b.company_website || "") || Number(b.form_elapsed_ms || 0) < 2500) {
     return NextResponse.json({ ok: true });
   }
+
+  const testEntry = refuseTestOnLive(
+    req,
+    { name: String(b.name || ""), email: String(b.email || ""), phone: String(b.phone || "") },
+    "storm-alerts",
+  );
+  if (testEntry) return testEntry;
 
   const name = String(b.name || "").trim().slice(0, 120);
   const phone = e164(String(b.phone || ""));

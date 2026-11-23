@@ -66,6 +66,11 @@ const PITCH = [
   "interested in purchasing your products",
   "requesting electricians",
   "planning a commercial project",
+  // Website sellers dressed as a question (Nov 2026).
+  "new website",
+  "your website",
+  "free preview",
+  "your visitors",
   /*
    * Procurement fraud. The pattern is a purchase order from a spoofed
    * institution for equipment we do not sell, on net terms, so the goods ship
@@ -98,7 +103,21 @@ const VENDOR_DOMAINS = [
   "luminarlink.com",
   "vulcansmachinery.com",
   "bordlerstates.com",
+  "missioncontrolagents.com",
+  "thornfieldgrowth.com",
+  "sitehypedesigns.com",
+  "integribridge.com",
 ];
+
+/*
+ * Words that name an agency, not a household. Checked against the sender's
+ * domain (work mail only) and the mailbox name. Mission Control
+ * (outreach@...agents.com), Thornfield Growth, SiteHype Designs and a
+ * "domains.pro" gmail all got past the phrase list with short, plausible
+ * messages or none at all.
+ */
+const AGENCY_WORDS = /(design|growth|agent|agency|marketing|media|digital|seo|leads|outreach|studio|creative|domains|webdev|website)/;
+const ROLE_MAILBOX = ["outreach", "partners", "partner", "marketing", "growth", "bizdev"];
 
 const FREE_MAIL = ["gmail.com", "yahoo.com", "hotmail.com", "outlook.com", "aol.com", "icloud.com"];
 
@@ -158,7 +177,38 @@ export function scoreLead(lead: {
    * write their number as +880.
    */
   const rawPhone = (lead.phone || "").trim();
-  if (/^\+(?!1\b)\d/.test(rawPhone)) hit(4, "non-US phone country code");
+  const allDigits = rawPhone.replace(/\D/g, "");
+  // "+1 972..." is a US number. Only a "+" that is not followed by a
+  // complete 1 + ten-digit number is foreign.
+  if (rawPhone.startsWith("+") && !allDigits.startsWith("1")) hit(4, "non-US phone country code");
+
+  // US area codes never start with 0 or 1, so "133-032-1414" is not a phone,
+  // and "+1" followed by anything but ten digits is not one either.
+  const ten = allDigits.length === 11 && allDigits.startsWith("1") ? allDigits.slice(1) : allDigits;
+  const plusOneWrongLength = rawPhone.startsWith("+") && allDigits.startsWith("1") && allDigits.length !== 11;
+  if (plusOneWrongLength || (ten.length === 10 && /^[01]/.test(ten))) {
+    hit(3, "phone is not a valid US number");
+  }
+
+  // Keyboard mash: five consonants in a row inside one word ("svdscac").
+  // Checked per word; real surnames top out around three or four.
+  if (name.toLowerCase().split(/\s+/).some((w) => /[bcdfghjklmnpqrstvwxz]{5,}/.test(w))) {
+    hit(3, "the name looks like keyboard mash");
+  }
+
+  // Agency senders.
+  const local = email.includes("@") ? email.split("@")[0] : "";
+  const workDomain = !!domain && !FREE_MAIL.includes(domain);
+  const domainName = domain.split(".").slice(0, -1).join(".");
+  if (workDomain && AGENCY_WORDS.test(domainName)) hit(3, `agency-style domain (${domain})`);
+  if (ROLE_MAILBOX.includes(local) || (!workDomain && AGENCY_WORDS.test(local))) {
+    hit(3, `agency-style mailbox (${local}@)`);
+  }
+
+  // Work mail, and nothing about where the roof is. Homeowners say where.
+  if (workDomain && !(lead.address || "").trim() && !(lead.zip || "").trim()) {
+    hit(2, "work email with no property location");
+  }
 
   // A name that is really a login.
   if (/^[a-z]+\.[a-z]+$/.test(name.toLowerCase()) && !name.includes(" ")) {
