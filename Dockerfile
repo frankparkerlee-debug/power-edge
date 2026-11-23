@@ -17,7 +17,9 @@ ARG NODE_IMAGE=node:22.11.0-bookworm-slim
 FROM ${NODE_IMAGE} AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci --no-audit --no-fund
+# The lock file is written by npm 11; npm 10 (bundled with Node 22.11) rejects
+# Tailwind's bundled wasm dependencies as "missing". Same npm as the lock's author.
+RUN npm install -g npm@11.6.2 --no-audit --no-fund && npm ci --no-audit --no-fund
 
 FROM ${NODE_IMAGE} AS build
 WORKDIR /app
