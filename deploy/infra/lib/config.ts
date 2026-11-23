@@ -39,6 +39,8 @@ export const APP_SECRET_KEYS = [
   "PLAID_SECRET",
   "JOBBER_API_TOKEN",
   "LEAD_WEBHOOK_URL",
+  "CALLRAIL_API_KEY",
+  "CALLRAIL_TEXT_FROM",
 ] as const;
 
 /** Placeholder written into new secrets. The app must never run with it in production. */

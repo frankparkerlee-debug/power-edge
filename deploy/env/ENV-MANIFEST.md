@@ -17,6 +17,8 @@ Inventory taken from code on 2026-11-23 (`grep process.env`), commit fc27e31.
 | `RESEND_AUDIENCE_ID` | runtime | optional | secret | Adds new leads to a Resend audience. Suppressed when outbound is off. |
 | `HUBSPOT_ACCESS_TOKEN` | runtime | optional | secret | HubSpot contacts and storm tasks. Off when outbound is off. |
 | `LEAD_WEBHOOK_URL` | runtime | optional | secret | Posts each lead to a webhook (Zapier/CallRail). Suppressed when outbound is off. |
+| `CALLRAIL_API_KEY` | runtime | optional | secret | Sends storm-alert texts through CallRail (lib/callrailText.ts). Unset = email only. Suppressed when outbound is off. |
+| `CALLRAIL_TEXT_FROM` | runtime | optional | secret store, not secret | The 10-digit CallRail tracking number alert texts are sent from. Must have texting enabled. |
 | `JOBBER_API_TOKEN` | runtime | optional | secret | Placeholder; the Jobber call is not wired. |
 | `BATCHDATA_API_KEY` | runtime | optional | secret | Paid skip tracing. Off when outbound is off. |
 | `SKIPTRACE_MAX_PER_RUN` | runtime | optional | plain | Cap per scheduled run. |

@@ -53,6 +53,8 @@ for k, n in [("RESEND_AUDIENCE_ID", "optional"), ("HUBSPOT_ACCESS_TOKEN", "optio
              ("GOOGLE_MAPS_API_KEY", "optional"), ("ANTHROPIC_API_KEY", "optional, Coach"), ("BATCHDATA_API_KEY", "optional"),
              ("PLAID_CLIENT_ID", "optional"), ("PLAID_SECRET", "optional"), ("LEAD_WEBHOOK_URL", "optional"), ("JOBBER_API_TOKEN", "optional")]:
     ask(k, n)
+ask("CALLRAIL_API_KEY", "optional, storm alert texts; CallRail > Settings > API Keys")
+ask("CALLRAIL_TEXT_FROM", "not secret; the 10-digit CallRail number alert texts come from", visible=True)
 if not cur.get("COACH_SECRET") or cur["COACH_SECRET"] == "REPLACE_ME":
     cur["COACH_SECRET"] = secrets.token_hex(32)
 left = [k for k, v in cur.items() if v == "REPLACE_ME"]

@@ -60,7 +60,9 @@ const STATUS: Record<string, string> = {
   failed: "Failed",
   none: "No email",
   skipped: "Already alerted today",
-  no_provider: "Not sent: no text tool yet",
+  no_provider: "Not sent: texting not connected",
+  quiet_hours: "Held: outside texting hours (email sent)",
+  rate_limited: "Held: hourly text limit reached (email sent)",
 };
 
 export default async function AlertsPage({ searchParams }: { searchParams: Promise<{ key?: string }> }) {

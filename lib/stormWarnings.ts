@@ -1,6 +1,10 @@
 import { createHmac } from "node:crypto";
 import { sendMail } from "@/lib/sendMail";
 import { site } from "@/lib/site";
+import { TEXTS_PER_DAY, TEXTS_PER_HOUR, sendCallRailText } from "@/lib/callrailText";
+import { textBody, textingHoursOpen } from "@/lib/stormText";
+
+export { textBody };
 
 /**
  * Storm alerts: when the National Weather Service warns for hail or a tornado
@@ -203,23 +207,27 @@ export function stopToken(id: string) {
 }
 export const stopUrl = (id: string) => `${site.url}/api/storm-alerts/stop?id=${id}&s=${stopToken(id)}`;
 
-/** The text a homeowner gets. Kept under two SMS segments. */
-export function textBody(w: Warning) {
-  const what = w.phenomena === "TO" ? "A tornado warning" : `A hail warning${w.hail_in ? ` (up to ${w.hail_in.toFixed(2)} in)` : ""}`;
-  return (
-    `PowerEdge storm alert: ${what} covers your street until ${fmtTime(w.expires_at)}. ` +
-    `Don't sign with anyone tonight. Want a free roof check tomorrow? Reply YES. Reply STOP to opt out.`
-  );
-}
-
 /**
- * Send a storm-alert text. No text provider is connected yet, so this records
- * that nothing went out. Wire the provider here and nowhere else.
+ * Send a storm-alert text through CallRail. Held to Texas texting hours and to
+ * caps under CallRail's hourly and daily limits; a home that misses the text
+ * for either reason still gets the email. The provider is wired here and
+ * nowhere else.
  */
-async function sendText(phone: string, body: string): Promise<"sent" | "failed" | "no_provider"> {
-  void phone;
-  void body;
-  return "no_provider";
+type TextBudget = { hour: number; day: number };
+async function sendText(
+  phone: string,
+  body: string,
+  budget: TextBudget,
+): Promise<"sent" | "failed" | "no_provider" | "rate_limited" | "quiet_hours"> {
+  if (!textingHoursOpen()) return "quiet_hours";
+  if (budget.hour >= TEXTS_PER_HOUR || budget.day >= TEXTS_PER_DAY) return "rate_limited";
+  const status = await sendCallRailText(phone, body);
+  if (status === "sent") {
+    budget.hour++;
+    budget.day++;
+  }
+  if (status === "rate_limited") budget.hour = TEXTS_PER_HOUR;
+  return status;
 }
 
 async function emailHomeowner(h: Home, w: Warning): Promise<"sent" | "failed" | "none"> {
@@ -344,6 +352,17 @@ export async function runStormWarnings(
     }
 
     const ids = warnings.map((w) => w.id);
+    // Texts already sent in the last day, so the caps hold across checks.
+    const budget: TextBudget = { hour: 0, day: 0 };
+    if (!opts.dry) {
+      const sentRes = await fetch(
+        rest(`storm_warning_hits?select=created_at&text_status=eq.sent&created_at=gte.${new Date(Date.now() - 24 * 3600e3).toISOString()}`),
+        { headers: db(), cache: "no-store" },
+      );
+      const sent = (sentRes.ok ? await sentRes.json() : []) as Array<{ created_at: string }>;
+      budget.day = sent.length;
+      budget.hour = sent.filter((r) => Date.parse(r.created_at) > Date.now() - 3600e3).length;
+    }
     const [hitRes, recentRes] = await Promise.all([
       fetch(rest(`storm_warning_hits?select=warning_id,kind,ref_id&warning_id=in.(${ids.map((i) => `"${i}"`).join(",")})`), { headers: db(), cache: "no-store" }),
       fetch(rest(`storm_warning_hits?select=ref_id&kind=eq.signup&created_at=gte.${new Date(Date.now() - QUIET_HOURS * 3600e3).toISOString()}`), { headers: db(), cache: "no-store" }),
@@ -382,7 +401,7 @@ export async function runStormWarnings(
           } else {
             email_status = await emailHomeowner(h, w);
             if (email_status === "sent") out.homeownerEmails++;
-            text_status = h.phone ? await sendText(h.phone, textBody(w)) : "none";
+            text_status = h.phone ? await sendText(h.phone, textBody(w), budget) : "none";
             recentlyAlerted.add(h.ref_id);
           }
         }
