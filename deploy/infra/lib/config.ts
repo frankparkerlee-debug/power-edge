@@ -43,6 +43,40 @@ export const APP_SECRET_KEYS = [
   "CALLRAIL_TEXT_FROM",
 ] as const;
 
+/**
+ * FROZEN. The keys written into a brand-new secret, as placeholders.
+ *
+ * Never edit this list. CloudFormation regenerates the whole secret whenever
+ * this template changes, which replaces every real value with a placeholder.
+ * That happened on 2026-11-23 when two keys were added: the live site lost its
+ * database connection for about five minutes until the previous secret
+ * version was restored.
+ *
+ * To add a key: 1) add it to the live secret first (deploy/scripts/
+ * set-secrets.sh, or an empty value), 2) add it to APP_SECRET_KEYS so the task
+ * receives it, 3) run `cdk diff` and confirm AppSecret is not in the changes.
+ */
+export const SECRET_TEMPLATE_KEYS = [
+  "SUPABASE_URL",
+  "SUPABASE_SERVICE_ROLE_KEY",
+  "ADMIN_TOKEN",
+  "PII_KEY",
+  "RESEND_API_KEY",
+  "RESEND_AUDIENCE_ID",
+  "HUBSPOT_ACCESS_TOKEN",
+  "ANTHROPIC_API_KEY",
+  "COACH_SECRET",
+  "GOOGLE_SOLAR_API_KEY",
+  "GOOGLE_MAPS_API_KEY",
+  "BATCHDATA_API_KEY",
+  "PLAID_CLIENT_ID",
+  "PLAID_SECRET",
+  "JOBBER_API_TOKEN",
+  "LEAD_WEBHOOK_URL",
+  "CALLRAIL_API_KEY",
+  "CALLRAIL_TEXT_FROM",
+] as const;
+
 /** Placeholder written into new secrets. The app must never run with it in production. */
 export const PLACEHOLDER = "REPLACE_ME";
 

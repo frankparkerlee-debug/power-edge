@@ -11,7 +11,7 @@ import * as rds from "aws-cdk-lib/aws-rds";
 import * as secretsmanager from "aws-cdk-lib/aws-secretsmanager";
 import * as sns from "aws-cdk-lib/aws-sns";
 import type { Construct } from "constructs";
-import { APP_SECRET_KEYS, PLACEHOLDER, PREFIX, type Stage, ctx } from "./config";
+import { APP_SECRET_KEYS, PLACEHOLDER, PREFIX, SECRET_TEMPLATE_KEYS, type Stage, ctx } from "./config";
 
 export interface StageStackProps extends cdk.StackProps {
   stage: Stage;
@@ -166,15 +166,17 @@ export class StageStack extends cdk.Stack {
 
     // ---- Secrets ------------------------------------------------------------
     // Placeholders only. COACH_SECRET (an HMAC key for practice scenes) is
-    // generated; every other value is filled by the operator. CloudFormation
-    // evaluates the template only at creation, so later deploys keep the
-    // operator's values as long as this definition is left unchanged.
+    // generated; every other value is filled by the operator. Later deploys
+    // keep the operator's values ONLY while this definition is unchanged: any
+    // edit makes CloudFormation regenerate the secret and wipe the real
+    // values. That is why it reads the frozen SECRET_TEMPLATE_KEYS and not
+    // APP_SECRET_KEYS. See the note on SECRET_TEMPLATE_KEYS before touching it.
     const appSecret = new secretsmanager.Secret(this, "AppSecret", {
       secretName: `liftoffsoon/poweredge/${stage}/app`,
       description: `PowerEdge ${stage} application secrets (JSON). Fill every ${PLACEHOLDER}.`,
       generateSecretString: {
         secretStringTemplate: JSON.stringify(
-          Object.fromEntries(APP_SECRET_KEYS.filter((k) => k !== "COACH_SECRET").map((k) => [k, PLACEHOLDER])),
+          Object.fromEntries(SECRET_TEMPLATE_KEYS.filter((k) => k !== "COACH_SECRET").map((k) => [k, PLACEHOLDER])),
         ),
         generateStringKey: "COACH_SECRET",
         excludePunctuation: true,
