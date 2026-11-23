@@ -26,7 +26,9 @@ trap 'rm -f "$F"' EXIT
 aws secretsmanager get-secret-value --secret-id "$ID" --query SecretString --output text \
   --profile "$PROFILE" --region "$REGION" > "$F"
 
-python3 -I - "$F" "$STAGE" <<'PY'
+PYF=$(mktemp)
+trap 'rm -f "$F" "$PYF"' EXIT
+cat > "$PYF" <<'PY'
 import getpass, json, secrets, base64, sys
 path, stage = sys.argv[1], sys.argv[2]
 cur = json.load(open(path))
@@ -61,6 +63,9 @@ req = ["SUPABASE_SERVICE_ROLE_KEY", "ADMIN_TOKEN", "PII_KEY", "RESEND_API_KEY"]
 missing = [k for k in req if not cur.get(k)]
 print("\nStill missing (required): " + (", ".join(missing) if missing else "none"))
 PY
+# Answers come from the keyboard (/dev/tty), not from this script's own input.
+[ -r /dev/tty ] || { echo "Run this in an interactive terminal (Terminal app), not a non-interactive shell." >&2; exit 1; }
+python3 -I "$PYF" "$F" "$STAGE" < /dev/tty
 
 aws secretsmanager put-secret-value --secret-id "$ID" --secret-string "file://$F" \
   --profile "$PROFILE" --region "$REGION" > /dev/null
