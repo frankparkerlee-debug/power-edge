@@ -10,7 +10,7 @@
     "account": "939607418011",
     "stages": "staging,production",
     "stagingData": "rds",
-    "outbound-production": "disabled",
+    "outbound-production": "enabled",
     "plaidEnv": "production",
     "domains-staging": "staging.poweredgetx.com",
     "domains-production": "poweredgetx.com,www.poweredgetx.com",
@@ -28,6 +28,10 @@
       "us-east-2b",
       "us-east-2c"
     ],
-    "@aws-cdk/core:defaultCrossStackReferences": "strong"
+    "@aws-cdk/core:defaultCrossStackReferences": "strong",
+    "certArn-production": "arn:aws:acm:us-east-2:939607418011:certificate/bcb83c7d-1009-4f53-bafb-55070c5cd99b",
+    "extraCertArns-production": "arn:aws:acm:us-east-2:939607418011:certificate/13e7b876-20fa-45c5-8b07-92043630bcf9",
+    "appHost-production": "app.poweredgetx.com",
+    "siteHost-production": "poweredgetx.com"
   }
 }
