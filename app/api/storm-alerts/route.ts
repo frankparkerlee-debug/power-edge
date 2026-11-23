@@ -64,7 +64,10 @@ export async function POST(req: Request) {
 
   if (!name || !address) return NextResponse.json({ error: "Name and address are required." }, { status: 422 });
   if (!phone) return NextResponse.json({ error: "Enter a 10-digit mobile number." }, { status: 422 });
-  if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+  // Email is required: it is the alert that works today, and it stays the
+  // second channel once texts are connected.
+  if (!email) return NextResponse.json({ error: "Enter your email so the alert can reach you." }, { status: 422 });
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
     return NextResponse.json({ error: "That email doesn't look right." }, { status: 422 });
   }
   if (!agreed || signature.length < 3) {

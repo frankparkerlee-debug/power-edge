@@ -82,7 +82,7 @@ export default function StormAlertSignup({
       <input className={input} placeholder="Full name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} required />
       <input className={input} placeholder="Mobile number" type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} required />
       <input className={input} placeholder="Home address" autoComplete="street-address" value={address} onChange={(e) => setAddress(e.target.value)} required />
-      <input className={input} placeholder="Email (optional)" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+      <input className={input} placeholder="Email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
 
       <input type="text" name="company_website" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
 
