@@ -22,7 +22,7 @@ export const TEXTS_PER_DAY = 800;
 
 export type TextStatus = "sent" | "failed" | "no_provider" | "rate_limited";
 
-type Route = { accountId: string; companyId: string; from: string };
+export type Route = { accountId: string; companyId: string; from: string };
 let route: { at: number; value: Route | null } | null = null;
 
 const ten = (p: string) => p.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
@@ -31,7 +31,8 @@ export function callrailConfigured(): boolean {
   return !!(process.env.CALLRAIL_API_KEY && ten(process.env.CALLRAIL_TEXT_FROM || "").length === 10);
 }
 
-function call(path: string, init?: RequestInit) {
+/** An authenticated request to CallRail's API. */
+export function callrailFetch(path: string, init?: RequestInit) {
   return fetch(`${API}${path}`, {
     ...init,
     headers: {
@@ -43,17 +44,17 @@ function call(path: string, init?: RequestInit) {
 }
 
 /** Which account and company own the sending number, looked up once an hour. */
-async function findRoute(): Promise<Route | null> {
+export async function callrailRoute(): Promise<Route | null> {
   const fresh = route && Date.now() - route.at < (route.value ? 3600e3 : 300e3);
   if (route && fresh) return route.value;
   const from = ten(process.env.CALLRAIL_TEXT_FROM || "");
   let value: Route | null = null;
   try {
-    const accRes = await call("/a.json");
+    const accRes = await callrailFetch("/a.json");
     const accounts = accRes.ok ? ((await accRes.json()).accounts as Array<{ id: string }>) : [];
     outer: for (const a of accounts ?? []) {
       for (let page = 1; page <= 4; page++) {
-        const r = await call(`/a/${a.id}/trackers.json?status=active&per_page=250&page=${page}`);
+        const r = await callrailFetch(`/a/${a.id}/trackers.json?status=active&per_page=250&page=${page}`);
         if (!r.ok) break;
         const j = (await r.json()) as {
           total_pages?: number;
@@ -85,10 +86,10 @@ export async function sendCallRailText(to: string, content: string): Promise<Tex
   }
   const customer = ten(to);
   if (customer.length !== 10 || content.length > TEXT_MAX) return "failed";
-  const r0 = await findRoute();
+  const r0 = await callrailRoute();
   if (!r0) return "failed";
   try {
-    const res = await call(`/a/${r0.accountId}/text-messages.json`, {
+    const res = await callrailFetch(`/a/${r0.accountId}/text-messages.json`, {
       method: "POST",
       body: JSON.stringify({
         company_id: r0.companyId,

@@ -39,6 +39,8 @@ export type LeadInsert = {
   /** How much this looks like solicitation rather than a homeowner. */
   spam_score?: number;
   spam_reasons?: string | null;
+  /** Set on leads that came from a CallRail phone call; one row per call. */
+  callrail_id?: string;
 };
 
 export type LeadRow = LeadInsert & { id: string; created_at: string };
