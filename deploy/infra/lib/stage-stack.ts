@@ -111,13 +111,51 @@ export class StageStack extends cdk.Stack {
         unhealthyThresholdCount: 3,
       },
     });
-    alb.addListener("Https", {
+    const https = alb.addListener("Https", {
       port: 443,
       protocol: elbv2.ApplicationProtocol.HTTPS,
       certificates: [certificate],
       sslPolicy: elbv2.SslPolicy.RECOMMENDED_TLS,
       defaultTargetGroups: [targetGroup],
     });
+
+    // ---- App address (appHost-<stage>, e.g. app.poweredgetx.com) -------------
+    // Same service, second hostname. "/" opens the sign-in page, the app's own
+    // paths are served, and every marketing path redirects to the main site so
+    // the public pages never exist twice in search.
+    const appHost = ctx(this, `appHost-${stage}`);
+    const siteHost = ctx(this, `siteHost-${stage}`);
+    const extraCerts = (ctx(this, `extraCertArns-${stage}`) ?? "").split(",").map((a) => a.trim()).filter(Boolean);
+    if (extraCerts.length) {
+      https.addCertificates("ExtraCerts", extraCerts.map((arn) => elbv2.ListenerCertificate.fromArn(arn)));
+    }
+    if (appHost) {
+      if (!siteHost) throw new Error(`Set context siteHost-${stage} with appHost-${stage}.`);
+      const onApp = elbv2.ListenerCondition.hostHeaders([appHost]);
+      https.addAction("AppRoot", {
+        priority: 10,
+        conditions: [onApp, elbv2.ListenerCondition.pathPatterns(["/"])],
+        action: elbv2.ListenerAction.redirect({ path: "/login", permanent: false }),
+      });
+      const appPaths = [
+        ["/login*", "/admin*", "/api/*", "/_next/*"],
+        ["/auth/*", "/sales*", "/kit*", "/sign/*"],
+        ["/brand/*", "/photos/*", "/icon.png", "/apple-icon.png"],
+        ["/favicon.ico", "/links*", "/email-preview*"],
+      ];
+      appPaths.forEach((paths, i) =>
+        https.addAction(`AppPaths${i}`, {
+          priority: 20 + i,
+          conditions: [onApp, elbv2.ListenerCondition.pathPatterns(paths)],
+          action: elbv2.ListenerAction.forward([targetGroup]),
+        }),
+      );
+      https.addAction("AppElsewhere", {
+        priority: 90,
+        conditions: [onApp],
+        action: elbv2.ListenerAction.redirect({ host: siteHost, permanent: true }),
+      });
+    }
 
     // ---- Logs ---------------------------------------------------------------
     const logGroup = new logs.LogGroup(this, "Logs", {
