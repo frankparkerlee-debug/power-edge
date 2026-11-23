@@ -69,7 +69,7 @@ export default async function FreeInspectionPage() {
       <section className="relative overflow-hidden bg-ink py-14 sm:py-20">
         <div className="absolute inset-0 grid-texture opacity-60" />
         <div className="absolute -right-32 -top-32 h-80 w-80 rounded-full bg-bolt/15 blur-[120px]" />
-        <Container className="relative flex flex-col-reverse gap-10 lg:grid lg:grid-cols-[1fr_0.95fr] lg:items-start lg:gap-12">
+        <Container className="relative flex flex-col-reverse gap-10 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)] lg:items-start lg:gap-12">
           <div className="lg:pt-4">
             <Kicker className="mb-5">Free · No obligation · Insured</Kicker>
             <h1 className="font-display text-4xl leading-[0.98] text-fg-inv sm:text-5xl">

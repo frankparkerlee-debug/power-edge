@@ -127,7 +127,7 @@ function Hero({
       <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-ink to-transparent" />
       <div className="absolute inset-0 grid-texture opacity-25" />
       <div className="absolute -right-40 -top-40 h-96 w-96 rounded-full bg-bolt/10 blur-[120px]" />
-      <Container className="relative grid items-center gap-14 py-16 lg:grid-cols-[1.1fr_0.9fr] lg:py-24">
+      <Container className="relative grid items-center gap-14 py-16 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:py-24">
         <div>
           <Kicker className="mb-6">
             Roofing &amp; storm restoration · Dallas–Fort Worth
