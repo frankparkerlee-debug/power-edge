@@ -69,7 +69,7 @@ create table if not exists public.storm_warning_hits (
   lon double precision,
   created_at timestamptz not null default now(),
   email_status text,                   -- sent | failed | none
-  text_status text,                    -- sent | failed | no_provider | skipped
+  text_status text,                    -- sent | failed | no_provider | skipped | quiet_hours | rate_limited | wind_only | none
   primary key (warning_id, kind, ref_id)
 );
 create index if not exists storm_warning_hits_created_idx on public.storm_warning_hits (created_at desc);

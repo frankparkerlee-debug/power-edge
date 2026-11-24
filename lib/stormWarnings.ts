@@ -2,7 +2,7 @@ import { createHmac } from "node:crypto";
 import { sendMail } from "@/lib/sendMail";
 import { site } from "@/lib/site";
 import { TEXTS_PER_DAY, TEXTS_PER_HOUR, sendCallRailText } from "@/lib/callrailText";
-import { textBody, textingHoursOpen } from "@/lib/stormText";
+import { MIN_HAIL_IN, emailWording, textBody, textCovered, textingHoursOpen } from "@/lib/stormText";
 
 export { textBody };
 
@@ -24,7 +24,6 @@ export { textBody };
 const FEED = "https://mesonet.agron.iastate.edu/geojson/sbw.geojson";
 // The 11 counties, same box the house scoring uses.
 const BOX = { south: 31.9, north: 33.55, west: -98.15, east: -95.75 };
-const MIN_HAIL_IN = 1;
 const MIN_WIND_MPH = 70;
 /** A home hears from us at most once in this window, however many warnings. */
 const QUIET_HOURS = 12;
@@ -233,7 +232,7 @@ async function sendText(
 async function emailHomeowner(h: Home, w: Warning): Promise<"sent" | "failed" | "none"> {
   const key = process.env.RESEND_API_KEY;
   if (!key || !h.email) return "none";
-  const what = w.phenomena === "TO" ? "a tornado warning" : `a hail warning${w.hail_in ? ` (hail up to ${w.hail_in.toFixed(2)} in)` : ""}`;
+  const { what, subject } = emailWording(w);
   const html = `
     <div style="font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:520px;color:#0b0e13;line-height:1.5">
       <p style="font-size:16px"><b>Storm alert for ${h.address}</b></p>
@@ -253,7 +252,7 @@ async function emailHomeowner(h: Home, w: Warning): Promise<"sent" | "failed" | 
     kind: "storm_alert",
     from: `PowerEdge <hello@${site.domain}>`,
     to: h.email,
-    subject: w.phenomena === "TO" ? "Tornado warning for your street" : "Hail warning for your street tonight",
+    subject,
     html,
   });
   return r.ok ? "sent" : "failed";
@@ -284,6 +283,8 @@ async function emailTeam(groups: Array<{ w: Warning; hits: Home[] }>) {
   const total = groups.reduce((n, g) => n + g.hits.length, 0);
   const biggest = Math.max(...groups.map((g) => g.w.hail_in ?? 0));
   const tornado = groups.some((g) => g.w.phenomena === "TO");
+  const hail = biggest >= MIN_HAIL_IN;
+  const label = tornado ? (hail ? "Tornado/hail" : "Tornado") : hail ? "Hail" : "Wind";
   const html = `
     <div style="font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:640px;color:#0b0e13;line-height:1.5">
       <p>${total} of ours ${total === 1 ? "is" : "are"} inside a National Weather Service warning right now.
@@ -296,7 +297,7 @@ async function emailTeam(groups: Array<{ w: Warning; hits: Home[] }>) {
     kind: "storm_team",
     from: `PowerEdge Storm Watch <leads@${site.domain}>`,
     to: site.email,
-    subject: `${tornado ? "Tornado/hail" : "Hail"} warning: ${total} of ours inside${biggest ? `, hail to ${biggest.toFixed(2)} in` : ""}`,
+    subject: `${label} warning: ${total} of ours inside${hail ? `, hail to ${biggest.toFixed(2)} in` : ""}`,
     html,
   });
   return r.ok;
@@ -401,7 +402,12 @@ export async function runStormWarnings(
           } else {
             email_status = await emailHomeowner(h, w);
             if (email_status === "sent") out.homeownerEmails++;
-            text_status = h.phone ? await sendText(h.phone, textBody(w), budget) : "none";
+            // The consent covers texts for hail and tornado warnings only.
+            text_status = !h.phone
+              ? "none"
+              : textCovered(w)
+                ? await sendText(h.phone, textBody(w), budget)
+                : "wind_only";
             recentlyAlerted.add(h.ref_id);
           }
         }

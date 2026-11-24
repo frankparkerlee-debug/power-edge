@@ -6,6 +6,9 @@
 /** CallRail's send endpoint rejects anything longer. */
 export const TEXT_MAX = 140;
 
+/** Hail this size or larger is what the Weather Service calls severe. */
+export const MIN_HAIL_IN = 1;
+
 type TextWarning = {
   phenomena: "SV" | "TO";
   expires_at: string;
@@ -15,6 +18,38 @@ type TextWarning = {
 
 const fmtTime = (iso: string) =>
   new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" });
+
+const hailLed = (w: TextWarning) => (w.hail_in ?? 0) >= MIN_HAIL_IN;
+
+/**
+ * Whether the signed consent covers a text for this warning. The approved
+ * wording (lib/stormConsent.ts) and the sign-up page both say texts go out for
+ * a hail or tornado warning. A severe storm warning that qualifies on wind
+ * alone gets the email and no text.
+ */
+export function textCovered(w: TextWarning): boolean {
+  return w.phenomena === "TO" || hailLed(w);
+}
+
+/**
+ * How the homeowner email names the warning, so a wind warning is never called
+ * a hail warning.
+ */
+export function emailWording(w: TextWarning): { what: string; subject: string } {
+  if (w.phenomena === "TO") {
+    return { what: "a tornado warning", subject: "Tornado warning for your street" };
+  }
+  if (hailLed(w)) {
+    return {
+      what: `a hail warning (hail up to ${(w.hail_in as number).toFixed(2)} in)`,
+      subject: "Hail warning for your street tonight",
+    };
+  }
+  return {
+    what: `a severe thunderstorm warning${w.wind_mph ? ` (wind to ${w.wind_mph} mph)` : ""}`,
+    subject: "Severe storm warning for your street",
+  };
+}
 
 /**
  * The text a homeowner gets: who we are, what the warning is, the offer, and
@@ -28,13 +63,13 @@ export function textBody(w: TextWarning): string {
   if (w.phenomena === "TO") {
     return `PowerEdge alert: tornado warning for your street ${until}. Stay safe. ${tail}`;
   }
-  const detailed = w.hail_in
-    ? build(`hail warning (up to ${w.hail_in.toFixed(2)} in)`)
+  const detailed = hailLed(w)
+    ? build(`hail warning (up to ${(w.hail_in as number).toFixed(2)} in)`)
     : w.wind_mph
       ? build(`storm warning (wind to ${w.wind_mph} mph)`)
       : build("severe storm warning");
   if (detailed.length <= TEXT_MAX) return detailed;
-  return build(w.hail_in ? "hail warning" : "storm warning");
+  return build(hailLed(w) ? "hail warning" : "storm warning");
 }
 
 /**

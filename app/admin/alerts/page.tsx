@@ -63,6 +63,7 @@ const STATUS: Record<string, string> = {
   no_provider: "Not sent: texting not connected",
   quiet_hours: "Held: outside texting hours (email sent)",
   rate_limited: "Held: hourly text limit reached (email sent)",
+  wind_only: "No text: wind warning, texts are for hail and tornado",
 };
 
 export default async function AlertsPage({ searchParams }: { searchParams: Promise<{ key?: string }> }) {

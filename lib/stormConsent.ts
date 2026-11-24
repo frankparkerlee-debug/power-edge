@@ -8,7 +8,9 @@ import { site } from "@/lib/site";
  * Texts that mention a free roof check are marketing, so this is written as
  * prior express written consent (47 CFR 64.1200(f)(9)): it names the sender,
  * the number, automated sending, and that consent is not a condition of
- * purchase. Counsel should review before the first text goes out.
+ * purchase. Counsel reviewed and approved this wording as written on
+ * 2026-11-23. It covers texts for hail and tornado warnings only, so
+ * textCovered() in lib/stormText.ts holds wind-only warnings to email.
  */
 export const CONSENT_VERSION = "storm-alerts-v1-2026-11-10";
 
