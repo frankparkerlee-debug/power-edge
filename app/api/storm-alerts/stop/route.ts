@@ -4,7 +4,7 @@ import { stopToken } from "@/lib/stormWarnings";
 
 export const dynamic = "force-dynamic";
 
-/** One-tap opt-out from a storm-alert email (and later, the text STOP flow). */
+/** One-tap opt-out from a storm-alert email. A STOP by text is handled in lib/callrailTexts.ts. */
 export async function GET(req: Request) {
   const url = new URL(req.url);
   const id = url.searchParams.get("id") || "";

@@ -82,11 +82,13 @@ export default async function AlertsPage({ searchParams }: { searchParams: Promi
     );
   }
 
-  const [signups, warnings, hits] = await Promise.all([
+  const [signups, warnings, hits, textStops] = await Promise.all([
     get<Signup>("alert_signups?select=id,created_at,name,phone,email,address,rep,source,opted_out_at,lat&order=created_at.desc&limit=300"),
     get<Warning>("storm_warnings?select=id,phenomena,issued_at,expires_at,hail_in,wind_mph&order=issued_at.desc&limit=15"),
     get<Hit>("storm_warning_hits?select=warning_id,kind,name,address,phone,email_status,text_status&order=created_at.desc&limit=500"),
+    get<{ phone: string }>("text_replies?select=phone&opted_out=eq.true&limit=1000"),
   ]);
+  const stoppedByText = new Set(textStops.map((t) => t.phone));
   const active = signups.filter((s) => !s.opted_out_at);
   const byWarning = new Map<string, Hit[]>();
   for (const h of hits) byWarning.set(h.warning_id, [...(byWarning.get(h.warning_id) ?? []), h]);
@@ -181,7 +183,9 @@ export default async function AlertsPage({ searchParams }: { searchParams: Promi
                   </p>
                 </div>
                 {s.opted_out_at ? (
-                  <span className="shrink-0 rounded-full bg-gray-100 px-2 py-0.5 text-[13px] text-gray-500">Stopped</span>
+                  <span className="shrink-0 rounded-full bg-gray-100 px-2 py-0.5 text-[13px] text-gray-500">
+                    {stoppedByText.has(s.phone) ? "Stopped by text" : "Stopped"}
+                  </span>
                 ) : (
                   <form action={stop}>
                     <input type="hidden" name="id" value={s.id} />

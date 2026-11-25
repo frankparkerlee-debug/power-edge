@@ -3,7 +3,8 @@ import { TEXT_MAX } from "@/lib/stormText";
 
 /**
  * Sends one text through CallRail, from the tracking number the business has
- * registered for texting. Replies come back to that same number in CallRail.
+ * registered for texting. Replies come back to that same number in CallRail,
+ * and the text sync (lib/callrailTexts.ts) files them as leads and honors STOP.
  *
  * Read before widening use: CallRail's API terms allow this endpoint for
  * person-to-person messages and prohibit automated or bulk messaging. Parker
@@ -16,7 +17,10 @@ import { TEXT_MAX } from "@/lib/stormText";
  * Exceeding them returns 429 on every endpoint for the account, so callers
  * must stay under the caps below rather than find the edge.
  */
-const API = "https://api.callrail.com/v3";
+const LIVE_API = "https://api.callrail.com/v3";
+/** Local test runs may point at a stand-in CallRail; production never can. */
+const api = () =>
+  process.env.NODE_ENV !== "production" && process.env.CALLRAIL_API_BASE ? process.env.CALLRAIL_API_BASE : LIVE_API;
 export const TEXTS_PER_HOUR = 120;
 export const TEXTS_PER_DAY = 800;
 
@@ -33,7 +37,7 @@ export function callrailConfigured(): boolean {
 
 /** An authenticated request to CallRail's API. */
 export function callrailFetch(path: string, init?: RequestInit) {
-  return fetch(`${API}${path}`, {
+  return fetch(`${api()}${path}`, {
     ...init,
     headers: {
       Authorization: `Token token="${process.env.CALLRAIL_API_KEY}"`,

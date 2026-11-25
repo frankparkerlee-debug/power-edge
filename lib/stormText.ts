@@ -53,8 +53,10 @@ export function emailWording(w: TextWarning): { what: string; subject: string } 
 
 /**
  * The text a homeowner gets: who we are, what the warning is, the offer, and
- * how to stop. Replies land in the CallRail inbox on the same number, so
- * "Reply YES" reaches a person.
+ * how to stop. Replies land in the CallRail inbox on the same number; the text
+ * sync files a YES as a lead and emails the office, and a STOP ends alerts.
+ * Keep the "PowerEdge alert:" opening: the sync uses it to know a reply is
+ * answering an alert (lib/textReplies.ts ALERT_PREFIX).
  */
 export function textBody(w: TextWarning): string {
   const until = `until ${fmtTime(w.expires_at)}`;
