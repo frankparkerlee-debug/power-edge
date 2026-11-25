@@ -127,17 +127,19 @@ async function optOut(phone: string, at: string): Promise<number> {
   return (await json<unknown[]>(res, [])).length;
 }
 
+const ALERT_SOURCE = "Text · storm alert reply";
+
 /** The open lead for this conversation, if one was made in the window. */
-async function openLead(convId: string, since: number): Promise<{ id: string; message: string } | null> {
+async function openLead(convId: string, since: number): Promise<{ id: string; message: string; alert: boolean } | null> {
   const r = await fetch(
     rest(`text_replies?select=lead_id&conversation_id=eq.${encodeURIComponent(convId)}&lead_id=not.is.null&received_at=gte.${new Date(since).toISOString()}&order=received_at.desc&limit=1`),
     { headers: db(), cache: "no-store" },
   );
   const leadId = (await json<Array<{ lead_id: string }>>(r, []))[0]?.lead_id;
   if (!leadId) return null;
-  const l = await fetch(rest(`leads?select=id,message&id=eq.${leadId}`), { headers: db(), cache: "no-store" });
-  const lead = (await json<Array<{ id: string; message: string | null }>>(l, []))[0];
-  return lead ? { id: lead.id, message: lead.message || "" } : null;
+  const l = await fetch(rest(`leads?select=id,message,source&id=eq.${leadId}`), { headers: db(), cache: "no-store" });
+  const lead = (await json<Array<{ id: string; message: string | null; source: string | null }>>(l, []))[0];
+  return lead ? { id: lead.id, message: lead.message || "", alert: lead.source === ALERT_SOURCE } : null;
 }
 
 async function emailOffice(
@@ -214,11 +216,11 @@ export async function syncCallRailTexts(): Promise<TextSyncResult> {
       const incoming = msgs.filter((m) => m.direction === "incoming" && Date.parse(m.created_at) >= since && !seenIds.has(m.id));
       if (incoming.length === 0) continue;
 
-      // The last thing we sent before their first new text tells us what they
-      // are answering.
-      const firstAt = Date.parse(incoming[0].created_at);
-      const before = msgs.filter((m) => m.direction === "outgoing" && Date.parse(m.created_at) < firstAt).pop();
-      const alert = alertWhat(before?.content);
+      // What each text is answering: the last thing we sent before it. Read
+      // per text, because a "Hello" from Sunday and a "Yes" to tonight's alert
+      // can arrive in the same pass.
+      const answering = (m: { created_at: string }) =>
+        msgs.filter((o) => o.direction === "outgoing" && Date.parse(o.created_at) < Date.parse(m.created_at)).pop();
       const signup = await signupFor(phone);
 
       // Claim the texts first. A row that already exists is skipped, so two
@@ -235,7 +237,7 @@ export async function syncCallRailTexts(): Promise<TextSyncResult> {
             content: (m.content || "").slice(0, 1600),
             kind: replyKind(m.content || ""),
             signup_id: signup?.id ?? null,
-            alert_reply: alert !== null,
+            alert_reply: alertWhat(answering(m)?.content) !== null,
           })),
         ),
       });
@@ -255,53 +257,71 @@ export async function syncCallRailTexts(): Promise<TextSyncResult> {
         });
       }
 
-      const talk = fresh.filter((r) => r.kind !== "stop");
+      const talk = fresh
+        .filter((r) => r.kind !== "stop")
+        .sort((a, b) => Date.parse(a.received_at) - Date.parse(b.received_at));
       if (talk.length === 0) continue;
 
-      const open = await openLead(c.id, since);
-      const line = replySummary(talk.map((r) => r.content), alert, !!open);
-      let leadId: string | null = null;
-      if (open) {
-        const res = await fetch(rest(`leads?id=eq.${open.id}`), {
-          method: "PATCH",
-          headers: { ...db(), Prefer: "return=minimal" },
-          body: JSON.stringify({ message: `${open.message} ${line}`.trim().slice(0, 2000) }),
-        });
-        if (res.ok) {
-          leadId = open.id;
-          out.updated++;
-        }
-      } else {
-        const res = await fetch(rest("leads?on_conflict=callrail_id&select=id"), {
-          method: "POST",
-          headers: { ...db(), Prefer: "resolution=ignore-duplicates,return=representation" },
-          body: JSON.stringify({
-            created_at: talk[0].received_at,
-            callrail_id: `text:${talk[0].id}`,
-            name: (signup?.name || c.formatted_customer_name || c.customer_name || "Unknown texter").slice(0, 120),
-            phone: prettyPhone(phone),
-            email: signup?.email ?? null,
-            address: signup?.address ?? null,
-            zip: signup?.zip ?? null,
-            service: alert ? "Roof check (alert reply)" : "Text",
-            message: line,
-            source: alert ? "Text · storm alert reply" : `Text · ${c.tracker_name || "CallRail"}`,
-            spam_score: 0,
-          }),
-        });
-        if (!res.ok) return { ...out, ok: false, error: `leads insert ${res.status} ${(await res.text()).slice(0, 160)}` };
-        leadId = ((await res.json()) as Array<{ id: string }>)[0]?.id ?? null;
-        if (leadId) out.leads++;
+      // Group consecutive texts by the message they answer, so each group is
+      // filed with the right context.
+      const groups: Array<{ out: Msg | undefined; rows: Row[] }> = [];
+      for (const r of talk) {
+        const o = answering({ created_at: r.received_at });
+        const last = groups[groups.length - 1];
+        if (last && last.out?.id === o?.id) last.rows.push(r);
+        else groups.push({ out: o, rows: [r] });
       }
 
-      const fresh30 = talk.some((r) => Date.now() - Date.parse(r.received_at) < EMAIL_FRESH_MS);
-      const emailed = fresh30 ? await emailOffice(c, talk, signup, alert ? (before?.content ?? null) : null) : false;
-      if (emailed) out.emailed++;
-      await fetch(rest(`text_replies?id=in.(${talk.map((r) => `"${r.id}"`).join(",")})`), {
-        method: "PATCH",
-        headers: { ...db(), Prefer: "return=minimal" },
-        body: JSON.stringify({ lead_id: leadId, emailed }),
-      });
+      for (const { out: sent, rows } of groups) {
+        const alert = alertWhat(sent?.content);
+        // A reply to a storm alert is its own lead, the one most worth
+        // answering, unless the open lead is already an alert reply.
+        const open = await openLead(c.id, since);
+        const join = open && (!alert || open.alert) ? open : null;
+        const line = replySummary(rows.map((r) => r.content), alert, !!join);
+        let leadId: string | null = null;
+        if (join) {
+          const res = await fetch(rest(`leads?id=eq.${join.id}`), {
+            method: "PATCH",
+            headers: { ...db(), Prefer: "return=minimal" },
+            body: JSON.stringify({ message: `${join.message} ${line}`.trim().slice(0, 2000) }),
+          });
+          if (res.ok) {
+            leadId = join.id;
+            out.updated++;
+          }
+        } else {
+          const res = await fetch(rest("leads?on_conflict=callrail_id&select=id"), {
+            method: "POST",
+            headers: { ...db(), Prefer: "resolution=ignore-duplicates,return=representation" },
+            body: JSON.stringify({
+              created_at: rows[0].received_at,
+              callrail_id: `text:${rows[0].id}`,
+              name: (signup?.name || c.formatted_customer_name || c.customer_name || "Unknown texter").slice(0, 120),
+              phone: prettyPhone(phone),
+              email: signup?.email ?? null,
+              address: signup?.address ?? null,
+              zip: signup?.zip ?? null,
+              service: alert ? "Roof check (alert reply)" : "Text",
+              message: line,
+              source: alert ? ALERT_SOURCE : `Text · ${c.tracker_name || "CallRail"}`,
+              spam_score: 0,
+            }),
+          });
+          if (!res.ok) return { ...out, ok: false, error: `leads insert ${res.status} ${(await res.text()).slice(0, 160)}` };
+          leadId = ((await res.json()) as Array<{ id: string }>)[0]?.id ?? null;
+          if (leadId) out.leads++;
+        }
+
+        const recent = rows.some((r) => Date.now() - Date.parse(r.received_at) < EMAIL_FRESH_MS);
+        const emailed = recent ? await emailOffice(c, rows, signup, alert ? (sent?.content ?? null) : null) : false;
+        if (emailed) out.emailed++;
+        await fetch(rest(`text_replies?id=in.(${rows.map((r) => `"${r.id}"`).join(",")})`), {
+          method: "PATCH",
+          headers: { ...db(), Prefer: "return=minimal" },
+          body: JSON.stringify({ lead_id: leadId, emailed }),
+        });
+      }
     }
     return out;
   } catch (e) {
