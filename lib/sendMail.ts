@@ -122,7 +122,7 @@ export async function sendMail(a: SendArgs): Promise<SendResult> {
     const { appendFile } = await import("node:fs/promises");
     await appendFile(
       process.env.MAIL_SINK,
-      JSON.stringify({ at: new Date().toISOString(), kind: a.kind, to: toLabel, subject: a.subject, html: a.html }) + "\n",
+      JSON.stringify({ at: new Date().toISOString(), kind: a.kind, to: toLabel, subject: a.subject, scheduledAt: a.scheduledAt ?? null, replyTo: a.replyTo ?? null, html: a.html }) + "\n",
     );
     return { ok: true, status: 200, id: "sink" };
   }

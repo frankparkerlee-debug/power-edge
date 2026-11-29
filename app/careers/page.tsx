@@ -3,6 +3,7 @@ import { Container, Kicker, SectionHeading, Button } from "@/components/ui";
 import { RepApply } from "@/components/RepApply";
 import { FaqSection } from "@/components/service-blocks";
 import { site } from "@/lib/site";
+import { RECRUITER } from "@/lib/applicants";
 
 /**
  * Careers. Every pay figure here is the signed contractor agreement's
@@ -106,11 +107,112 @@ const faqs = [
     q: "Is there a non-compete?",
     a: "No. For 12 months after you leave, you agree not to use PowerEdge's leads or homeowner information for anyone else. That's it.",
   },
+  // The questions people type into Google and ask ChatGPT before they apply.
+  // Four of November's five applicants arrived from chatgpt.com, so these are
+  // written to be quotable: a direct answer first, PowerEdge's numbers second.
+  {
+    q: "How much do roofing sales reps make in DFW?",
+    a: "It depends on roofs, and most shops won't put the formula in writing. At PowerEdge it is in your agreement: knockers earn 15% of gross profit on roofs they book, at least $500 per installed roof, plus $50 every time the homeowner is there for an inspection they booked, paid weekly. Closers earn 50% on roofs they find, 35% on their knockers' roofs and 30% on company leads, at least $1,250 per installed roof, and new closers get $600 a week for 6 weeks as an advance. Gross profit is what PowerEdge collects minus a fixed cost per square, so you can run the math on any roof before you sign.",
+  },
+  {
+    q: "Do you need a license to sell roofs in Texas?",
+    a: "No. Texas doesn't license roofers or roofing sales. Most DFW cities do require a solicitor's permit before you knock doors, and we walk you through each city's permit before you work it. The one credential that matters is the company behind you: insured, and a crew that finishes the roof.",
+  },
+  {
+    q: "What does a roofing knocker do?",
+    a: "A knocker walks streets in the path of reported hail, talks to homeowners and books free roof inspections in our app. No pricing, no contracts; a closer runs the inspection. Our map shows the date and stone size reported on each street and, in Dallas, which homes already have a recent roof permit, so you spend your afternoon on doors that are worth it.",
+  },
+  {
+    q: "What does a roofing closer do?",
+    a: "A closer runs the inspections knockers book: photographs every slope, gives the homeowner a straight verdict in writing, prices the work, signs the agreement on their phone and documents the roof for the adjuster meeting. Closers can also find their own roofs, at 50% of gross profit.",
+  },
+  {
+    q: "When is roofing sales season in DFW?",
+    a: "Hail season in North Texas runs roughly March through June, with a second run in the fall and wind and ice work in between. Texas had 902 large-hail events in 2025, the most of any state (Insurance Information Institute, from NOAA data). We hire ahead of spring so new reps have their permits, a ride-along and their first doors behind them when the storms start.",
+  },
+  {
+    q: "Where in DFW are you hiring?",
+    a: "Across North Texas, with most of the work in the Dallas–Fort Worth metroplex: Dallas, Fort Worth, Arlington, Plano, Frisco, McKinney, Denton and the cities around them. Each area has one owner, so tell us where you live when you apply.",
+  },
+  {
+    q: "How fast will I hear back after I apply?",
+    a: `Within one business day. ${RECRUITER.name}, our sales lead, calls every applicant himself. You also get an email right away with what the call covers and a link to pick a time.`,
+  },
+];
+
+/**
+ * Google for Jobs. A JobPosting on this page puts the two entry roles in the
+ * jobs box on Google Search for free, which is where most DFW sales reps look
+ * first. Keep datePosted fresh (bump it when the copy changes) and validThrough
+ * in the future, or Google drops the listing. Pay is commission, so there is
+ * no baseSalary; the terms are stated in plain text instead.
+ */
+const JOB_POSTED = "2026-11-29";
+const JOB_VALID_THROUGH = "2027-05-31T23:59:00-05:00";
+const jobOrg = {
+  "@type": "Organization",
+  name: site.name,
+  sameAs: site.url,
+  logo: `${site.url}/brand/poweredge-icon.png`,
+};
+const jobPlace = {
+  "@type": "Place",
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: "Dallas",
+    addressRegion: "TX",
+    postalCode: "75206",
+    addressCountry: "US",
+  },
+};
+const jobPostings = [
+  {
+    "@context": "https://schema.org",
+    "@type": "JobPosting",
+    title: "Roofing Sales Knocker (Door-to-Door Appointment Setter), DFW",
+    description:
+      "<p>Knock streets in the path of reported hail across Dallas–Fort Worth and book free roof inspections in the PowerEdge app. No pricing and no contracts; a closer runs the inspection.</p><p><strong>Pay:</strong> 15% of gross profit on every approved roof you book, at least $500 per installed roof, plus $50 every time the homeowner is there for an inspection you booked, paid weekly and counted toward your 15%. Half of commission is paid at the first insurance check, the rest at completion.</p><p><strong>What you get:</strong> a knock map showing the date and stone size of hail reported on each street and, in Dallas, which homes already have a roof permit; booking from the porch into a closer's real calendar; a shared map so no one re-knocks a teammate's no; a live scoreboard; help with each city's solicitor permit.</p><p>Independent contractor (1099), commission only. No roofing experience needed; we train the door, the app and the Texas rules. Apply in 60 seconds at poweredgetx.com/careers.</p>",
+    identifier: { "@type": "PropertyValue", name: site.name, value: "knocker-dfw-2026" },
+    datePosted: JOB_POSTED,
+    validThrough: JOB_VALID_THROUGH,
+    employmentType: "CONTRACTOR",
+    hiringOrganization: jobOrg,
+    jobLocation: jobPlace,
+    industry: "Roofing",
+    directApply: true,
+    incentiveCompensation:
+      "15% of gross profit per approved roof booked (minimum $500 per installed roof) plus $50 per held inspection, paid weekly.",
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "JobPosting",
+    title: "Roofing Sales Closer (Storm Restoration), DFW",
+    description:
+      "<p>Run roof inspections booked by knockers across Dallas–Fort Worth: photograph every slope, give the homeowner a straight verdict in writing, price the work, sign on your phone and document the roof for the adjuster meeting.</p><p><strong>Pay:</strong> 50% of gross profit on roofs you find yourself (55% from your 6th in a month), 35% on roofs your own knockers book, 30% on company leads, at least $1,250 per installed roof. New closers receive $600 a week for the first 6 weeks as an advance against commission. Half of commission is paid at the first insurance check, the rest at completion.</p><p><strong>What you get:</strong> inspections booked straight into your calendar, a knock map with the hail record for every street, a shared team map, a live scoreboard and a weekly scorecard. Closers who run 3 to 5 knockers earn team-lead rates.</p><p>Independent contractor (1099), commission based. Storm or in-home sales experience preferred. Apply in 60 seconds at poweredgetx.com/careers.</p>",
+    identifier: { "@type": "PropertyValue", name: site.name, value: "closer-dfw-2026" },
+    datePosted: JOB_POSTED,
+    validThrough: JOB_VALID_THROUGH,
+    employmentType: "CONTRACTOR",
+    hiringOrganization: jobOrg,
+    jobLocation: jobPlace,
+    industry: "Roofing",
+    directApply: true,
+    incentiveCompensation:
+      "50% of gross profit on self-generated roofs, 35% on team roofs, 30% on company leads (minimum $1,250 per installed roof); $600 weekly advance for the first 6 weeks.",
+  },
 ];
 
 export default function CareersPage() {
+  // The applicant's booking page (Google Calendar appointment schedule or
+  // Calendly on the recruiter's calendar). This page is static, so the value
+  // is read at build time: set INTERVIEW_BOOKING_URL where the build runs too.
+  const bookingUrl = (process.env.INTERVIEW_BOOKING_URL || "").trim();
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jobPostings) }}
+      />
       {/* Hero + apply */}
       <section className="relative overflow-hidden bg-ink py-14 sm:py-20">
         <div className="absolute inset-0 grid-texture opacity-60" />
@@ -155,7 +257,7 @@ export default function CareersPage() {
           </div>
 
           <div id="apply" className="scroll-mt-24">
-            <RepApply />
+            <RepApply bookingUrl={bookingUrl} />
           </div>
         </Container>
       </section>
@@ -221,8 +323,8 @@ export default function CareersPage() {
             Ready to see the math?
           </h2>
           <p className="mx-auto mt-4 max-w-md text-lg text-fg-inv-dim">
-            Apply in 60 seconds, no résumé. Our sales lead will call you about the
-            role, the territory and the numbers.
+            Apply in 60 seconds, no résumé. {RECRUITER.name}, our sales lead, calls
+            within one business day about the role, the territory and the numbers.
           </p>
           <div className="mt-8 flex justify-center">
             <Button href="#apply">Apply now →</Button>
