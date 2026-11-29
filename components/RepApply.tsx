@@ -12,8 +12,10 @@ import { site } from "@/lib/site";
  * the route then hands it to the sales lead and starts the applicant emails
  * (lib/applicants.ts). Not homeowner-facing, recruiting only.
  *
- * `bookingUrl` is the recruiter's calendar page. When it is set, the thank-you
- * screen lets the applicant pick the call time before they leave the page.
+ * The recruiter's calendar page comes back in the /api/lead response
+ * (INTERVIEW_BOOKING_URL, read at request time); `bookingUrl` is only a
+ * fallback for a build that has it. When set, the thank-you screen lets the
+ * applicant pick the call time before they leave the page.
  */
 
 const EXPERIENCE = [
@@ -46,6 +48,7 @@ export function RepApply({ bookingUrl = "" }: { bookingUrl?: string }) {
   const [exp, setExp] = useState("");
   const [role, setRole] = useState<Role | "">("");
   const [sub, setSub] = useState<Sub>("idle");
+  const [booking, setBooking] = useState(bookingUrl);
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -74,6 +77,8 @@ export function RepApply({ bookingUrl = "" }: { bookingUrl?: string }) {
         }),
       });
       if (!res.ok) throw new Error();
+      const out = (await res.json().catch(() => ({}))) as { bookingUrl?: string };
+      if (out.bookingUrl) setBooking(out.bookingUrl);
       track("lead_submit", { form: "rep_application", role: picked || "na", experience: exp || "na" });
       setSub("done");
       form.reset();
@@ -97,9 +102,9 @@ export function RepApply({ bookingUrl = "" }: { bookingUrl?: string }) {
           Zach Delgado runs sales here and calls every applicant himself. If you
           gave an email, what the call covers is already in your inbox.
         </p>
-        {bookingUrl ? (
+        {booking ? (
           <a
-            href={bookingUrl}
+            href={booking}
             target="_blank"
             rel="noopener"
             className="mt-6 inline-block rounded-md bg-bolt px-6 py-3.5 font-display text-base font-extrabold text-ink transition-colors hover:bg-bolt-hi"

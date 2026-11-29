@@ -4,7 +4,7 @@ import { sendMail } from "@/lib/sendMail";
 import { enqueueLeadSequence } from "@/lib/emails";
 import { scoreLead } from "@/lib/spam";
 import { insertLead } from "@/lib/db";
-import { enqueueApplicantFlow, parseApplicant } from "@/lib/applicants";
+import { enqueueApplicantFlow, interviewUrl, parseApplicant } from "@/lib/applicants";
 
 
 /**
@@ -290,6 +290,12 @@ export async function POST(req: Request) {
     }
   }
 
+  // The thank-you screen offers the interview booking page to rep applicants.
+  // It comes from here, at request time, because /careers is rendered at
+  // build time and the image build never sees the app's runtime secrets.
+  if (isRepApplication) {
+    return NextResponse.json({ ok: true, bookingUrl: interviewUrl() || undefined });
+  }
   return NextResponse.json({ ok: true });
 }
 
