@@ -4,6 +4,7 @@ import { sendMail } from "@/lib/sendMail";
 import { enqueueLeadSequence } from "@/lib/emails";
 import { scoreLead } from "@/lib/spam";
 import { insertLead } from "@/lib/db";
+import { enqueueApplicantFlow, parseApplicant } from "@/lib/applicants";
 
 
 /**
@@ -173,7 +174,18 @@ export async function POST(req: Request) {
    * to ignore these is how a real one gets missed. They are on /admin/leads
    * under the spam filter if anyone wants to look.
    */
-  if (resendKey && !verdict.spam) {
+  const isRepApplication = /sales rep application/i.test(lead.service);
+  if (resendKey && !verdict.spam && isRepApplication) {
+    // 1a. A rep applicant is not a lead. Five people applied in November and
+    // only the office inbox heard about it; nobody owned the next step. The
+    // applicant now gets a confirmation and two follow-ups, and the sales lead
+    // gets the handoff with call and text links (lib/applicants.ts). The
+    // generic "New lead" email is skipped so the office is not told twice.
+    void enqueueApplicantFlow({
+      resendKey,
+      applicant: parseApplicant(lead, sourceLine),
+    }).catch((err) => console.error("[lead] applicant flow failed", err));
+  } else if (resendKey && !verdict.spam) {
     await sendMail({
       resendKey,
       kind: "lead",
@@ -199,10 +211,9 @@ export async function POST(req: Request) {
     // 1b. Kick off the CUSTOMER nurture funnel, a designed 5-touch sequence
     // (instant confirmation + 4 follow-ups) enqueued via Resend scheduled
     // sends. Speed-to-lead + nurture in one shot, no DB/cron. Only when they
-    // gave an email. Rep applications are NOT homeowners, they get the team
-    // notification only, never the storm-claim nurture or marketing audience.
-    const isRepApplication = /sales rep application/i.test(lead.service);
-    if (lead.email && !isRepApplication) {
+    // gave an email. Rep applications never reach this branch (see 1a), so
+    // they never get the storm-claim nurture or join the marketing audience.
+    if (lead.email) {
       const financing = /financ|stuck|out-of-pocket|out of pocket/i.test(
         lead.service,
       );

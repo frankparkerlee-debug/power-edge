@@ -4,11 +4,16 @@ import { useState } from "react";
 import { SmsConsent } from "./SmsConsent";
 import { leadContext } from "@/lib/leadContext";
 import { track } from "@/lib/analytics";
+import { site } from "@/lib/site";
 
 /**
  * Sales-rep application form for /careers. Posts to /api/lead flagged as a
- * "Sales rep application" so it lands in the leads table + team email like any
- * other lead. Not homeowner-facing, recruiting only.
+ * "Sales rep application" so it lands in the leads table like any other lead;
+ * the route then hands it to the sales lead and starts the applicant emails
+ * (lib/applicants.ts). Not homeowner-facing, recruiting only.
+ *
+ * `bookingUrl` is the recruiter's calendar page. When it is set, the thank-you
+ * screen lets the applicant pick the call time before they leave the page.
  */
 
 const EXPERIENCE = [
@@ -37,7 +42,7 @@ type Sub = "idle" | "submitting" | "done" | "error";
 const inputBase =
   "w-full rounded-md border border-line bg-ink px-4 py-3 text-fg-inv placeholder:text-fg-inv-dim/60 focus:border-bolt focus:outline-none";
 
-export function RepApply() {
+export function RepApply({ bookingUrl = "" }: { bookingUrl?: string }) {
   const [exp, setExp] = useState("");
   const [role, setRole] = useState<Role | "">("");
   const [sub, setSub] = useState<Sub>("idle");
@@ -86,12 +91,30 @@ export function RepApply() {
           </svg>
         </div>
         <h3 className="font-display text-2xl font-bold text-fg-inv">
-          Got it, we&apos;ll reach out fast.
+          Got it. Zach will call you within one business day.
         </h3>
         <p className="mt-2 text-fg-inv-dim">
-          Expect a call or text from our sales lead shortly. Come ready to talk
-          numbers.
+          Zach Delgado runs sales here and calls every applicant himself. If you
+          gave an email, what the call covers is already in your inbox.
         </p>
+        {bookingUrl ? (
+          <a
+            href={bookingUrl}
+            target="_blank"
+            rel="noopener"
+            className="mt-6 inline-block rounded-md bg-bolt px-6 py-3.5 font-display text-base font-extrabold text-ink transition-colors hover:bg-bolt-hi"
+          >
+            Pick a time with Zach →
+          </a>
+        ) : (
+          <p className="mt-4 text-sm text-fg-inv-dim">
+            Can&apos;t wait? Text{" "}
+            <a href={site.textHref} className="font-semibold text-bolt">
+              {site.textNumber}
+            </a>
+            .
+          </p>
+        )}
       </div>
     );
   }
