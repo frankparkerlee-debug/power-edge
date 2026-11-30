@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { site } from "@/lib/site";
 import { sendMail } from "@/lib/sendMail";
 import { enqueueLeadSequence } from "@/lib/emails";
-import { scoreLead } from "@/lib/spam";
+import { scoreLead, type SpamVerdict } from "@/lib/spam";
 import { insertLead } from "@/lib/db";
 import { enqueueApplicantFlow, interviewUrl, parseApplicant } from "@/lib/applicants";
 
@@ -101,8 +101,17 @@ export async function POST(req: Request) {
    * things it does not get are the notification email and a job. That matters
    * because the previous guard here silently dropped real people, so the
    * homeowner saw a thank you and we never knew they existed.
+   *
+   * Rep applications are not scored. The filter is tuned for agencies pitching
+   * a roofing company, and a sales applicant writes like one: "lead
+   * generation", "per month", "join your company" in a long note. Every one of
+   * those would have held a real applicant in the spam view with nobody told
+   * (decided 2026-11-29: every application reaches the recruiter).
    */
-  const verdict = scoreLead(lead);
+  const isRepApplication = /sales rep application/i.test(lead.service);
+  const verdict: SpamVerdict = isRepApplication
+    ? { score: 0, reasons: [], spam: false }
+    : scoreLead(lead);
 
   // --- 0. Durable capture (Supabase), first, so no lead is lost to an email
   // hiccup. No-ops until SUPABASE_* env is set. Best-effort (never throws).
@@ -174,8 +183,7 @@ export async function POST(req: Request) {
    * to ignore these is how a real one gets missed. They are on /admin/leads
    * under the spam filter if anyone wants to look.
    */
-  const isRepApplication = /sales rep application/i.test(lead.service);
-  if (resendKey && !verdict.spam && isRepApplication) {
+  if (resendKey && isRepApplication) {
     // 1a. A rep applicant is not a lead. Five people applied in November and
     // only the office inbox heard about it; nobody owned the next step. The
     // applicant now gets a confirmation and two follow-ups, and the sales lead
