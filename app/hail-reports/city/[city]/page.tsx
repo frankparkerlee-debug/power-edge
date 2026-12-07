@@ -5,7 +5,7 @@ import { Container, Kicker } from "@/components/ui";
 import { CtaBand } from "@/components/blocks";
 import { FaqSection } from "@/components/service-blocks";
 import { Breadcrumbs } from "@/components/Schema";
-import { cities, getCity, type City } from "@/lib/cities";
+import { getCity, type City } from "@/lib/cities";
 import { site } from "@/lib/site";
 import {
   NEAR_MI,
@@ -26,13 +26,13 @@ import {
  * in Plano". Same National Weather Service data as the city service page,
  * which keeps the last 12 months and links here for the rest.
  */
-export const revalidate = 21600;
+// Rendered per request so the page never ships empty from a build that has no
+// database access (a container build carries no secrets). The hail data itself
+// is still cached for 6 hours by the fetch in lib/hailHistory.ts.
+export const dynamic = "force-dynamic";
 
 const SINCE = "2025-08-01T00:00:00Z";
 
-export function generateStaticParams() {
-  return cities.map((c) => ({ city: c.slug }));
-}
 
 export async function generateMetadata({ params }: { params: Promise<{ city: string }> }): Promise<Metadata> {
   const { city } = await params;
