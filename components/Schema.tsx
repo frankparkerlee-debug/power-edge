@@ -3,23 +3,34 @@ import { cities } from "@/lib/cities";
 import { services } from "@/lib/services";
 
 /**
- * LocalBusiness structured data (JSON-LD). Uses the precise schema.org subtypes
- * (RoofingContractor under HomeAndConstructionBusiness) carrying
- * NAP, areaServed, rating, and a service catalog, the markup that aids normal
- * SEO rich-result eligibility and gives engines clean entity data.
- * Rendered once in the root layout.
+ * Site-wide structured data (JSON-LD), rendered once in the root layout.
+ *
+ * One @graph with two nodes:
+ *  - the business (RoofingContractor, a HomeAndConstructionBusiness) carrying
+ *    NAP, areaServed and the service catalog, with a stable @id that every
+ *    page-level Service / Article / BreadcrumbList node can point at;
+ *  - the WebSite node that names the site and its publisher.
+ *
+ * No aggregateRating here on purpose: Google's review-snippet policy treats a
+ * business marking up its own Google rating as self-serving and ignores it,
+ * and the number drifts from the live profile. The rating stays in visible
+ * copy, where it is read from the profile people can click through to.
  */
+export const BUSINESS_ID = `${site.url}/#business`;
+export const WEBSITE_ID = `${site.url}/#website`;
+export const DEFAULT_IMAGE = `${site.url}/brand/og-default.png`;
+
 export function Schema() {
   const logo = `${site.url}/brand/poweredge-icon.png`;
-  const data = {
-    "@context": "https://schema.org",
+  const business = {
     "@type": ["RoofingContractor", "HomeAndConstructionBusiness"],
-    "@id": `${site.url}/#business`,
+    "@id": BUSINESS_ID,
     name: site.legalName,
+    alternateName: ["PowerEdge", "PowerEdge Texas"],
     legalName: site.legalEntity,
     url: site.url,
     logo,
-    image: logo,
+    image: [DEFAULT_IMAGE, logo],
     telephone: site.phone,
     email: site.email,
     priceRange: "$$",
@@ -34,19 +45,29 @@ export function Schema() {
         "Tarrant", "Dallas", "Denton", "Collin", "Parker", "Johnson",
         "Wise", "Rockwall", "Ellis", "Kaufman", "Hunt",
       ].map((c) => ({ "@type": "AdministrativeArea", name: `${c} County, TX` })),
-      ...cities.map((c) => ({ "@type": "City", name: `${c.name}, TX` })),
+      ...cities.map((c) => ({
+        "@type": "City",
+        name: `${c.name}, TX`,
+        url: `${site.url}/service-areas/${c.slug}`,
+      })),
     ],
+    // City-level only until Parker confirms the street address the Google
+    // profile shows (5606 SMU Blvd) is the one we want published. The
+    // mailing address in lib/site.ts is a PO Box and is not a place of business.
     address: {
       "@type": "PostalAddress",
       addressLocality: "Dallas",
       addressRegion: "TX",
+      postalCode: "75206",
       addressCountry: "US",
     },
-    // Entity resolution: without sameAs, Google and the AI engines can't tie
-    // this markup to the Google Business Profile that actually ranks locally.
-    // Confirmed profile 2026-11-09 (knowledge graph id /g/11w7qkc808).
-    // TODO(parker): add Facebook / BBB / Yelp URLs here as they go live.
-    sameAs: [site.googleReviewsUrl as string],
+    // Entity resolution: sameAs ties this markup to the profiles that engines
+    // already know. Google profile confirmed 2026-11-09 (kgmid /g/11w7qkc808);
+    // Instagram confirmed 2026-12-07. Yelp and Angi profiles exist but still
+    // describe an electrician with a different phone number; add them once
+    // Parker has corrected them so we do not vouch for wrong NAP.
+    sameAs: [site.googleReviewsUrl as string, "https://www.instagram.com/power.edgetx"],
+    hasMap: site.googleReviewsUrl,
     // Actual business location from the verified Google profile, not a
     // downtown-Dallas centroid. Local ranking keys off proximity.
     geo: {
@@ -64,12 +85,6 @@ export function Schema() {
         closes: "19:00",
       },
     ],
-    aggregateRating: {
-      "@type": "AggregateRating",
-      ratingValue: site.googleRating,
-      reviewCount: site.googleReviewCount,
-      bestRating: "5",
-    },
     hasOfferCatalog: {
       "@type": "OfferCatalog",
       name: "Roofing & home repair services",
@@ -81,6 +96,7 @@ export function Schema() {
         "Class 4 impact-resistant shingle roofs",
         "Commercial standing seam metal roofing",
         "Commercial TPO flat roofing",
+        "In-house roof deductible financing, 4 or 12 monthly payments at 0% interest",
       ].map((name) => ({
         "@type": "Offer",
         itemOffered: { "@type": "Service", name, areaServed: site.serviceArea },
@@ -101,9 +117,80 @@ export function Schema() {
       "Siding repair and replacement",
       "Gutter and fascia replacement",
       "Fence repair and replacement",
+      "Dallas–Fort Worth hail reports",
     ],
   };
 
+  const website = {
+    "@type": "WebSite",
+    "@id": WEBSITE_ID,
+    name: site.legalName,
+    alternateName: "PowerEdge",
+    url: site.url,
+    inLanguage: "en-US",
+    publisher: { "@id": BUSINESS_ID },
+  };
+
+  const data = { "@context": "https://schema.org", "@graph": [business, website] };
+
+  return (
+    <script
+      type="application/ld+json"
+      // eslint-disable-next-line react/no-danger
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+    />
+  );
+}
+
+/** BreadcrumbList JSON-LD for a page. `trail` ends with the current page. */
+export function Breadcrumbs({ trail }: { trail: { name: string; path: string }[] }) {
+  const data = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [{ name: "Home", path: "" }, ...trail].map((x, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: x.name,
+      item: `${site.url}${x.path}`,
+    })),
+  };
+  return (
+    <script
+      type="application/ld+json"
+      // eslint-disable-next-line react/no-danger
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+    />
+  );
+}
+
+/** Service JSON-LD for a service page, pointing at the site-wide business node. */
+export function ServiceSchema({
+  name,
+  serviceType,
+  description,
+  path,
+}: {
+  name: string;
+  serviceType: string;
+  description: string;
+  path: string;
+}) {
+  const data = {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "@id": `${site.url}${path}#service`,
+    name,
+    serviceType,
+    description,
+    url: `${site.url}${path}`,
+    provider: { "@id": BUSINESS_ID },
+    areaServed: { "@type": "Place", name: site.serviceArea },
+    availableChannel: {
+      "@type": "ServiceChannel",
+      serviceUrl: `${site.url}/schedule`,
+      servicePhone: { "@type": "ContactPoint", telephone: site.phone, contactType: "customer service" },
+    },
+  };
   return (
     <script
       type="application/ld+json"

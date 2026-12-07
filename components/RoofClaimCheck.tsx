@@ -147,7 +147,7 @@ export function RoofClaimCheck() {
     return (
       <div className="rounded-card border border-line bg-ink-2 p-6 shadow-2xl sm:p-8">
         <h2 className="font-display text-2xl font-bold text-fg-inv">
-          Did hail hit near your home? Find out free.
+          Was hail reported near your home? Find out free.
         </h2>
         <p className="mt-2 text-sm text-fg-inv-dim">
           Enter your address. We check the hail the National Weather Service

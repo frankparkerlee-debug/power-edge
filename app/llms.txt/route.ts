@@ -22,8 +22,10 @@ export async function GET() {
 - Roof repair and full replacement, residential and commercial
 - Hail and storm damage documented for insurance claims
 - In-house financing for insurance deductibles and full projects. We are the
-  lender, not a referral to a third party. The homeowner always pays the full
-  deductible over time; waiving it is a crime in Texas and we do not do it.
+  lender, not a referral to a third party. Two plans, subject to approval:
+  4 monthly payments or 12 monthly payments, both at 0% interest, from as
+  little as $250 down. The homeowner always pays the full deductible over
+  time; waiving it is a crime in Texas and we do not do it.
 - Siding, fascia, soffit, gutters and fencing. Deliberately a short list:
   these are the trades that sit next to a storm-damaged roof, documented on
   the same inspection so they are not left off a claim.
@@ -42,6 +44,9 @@ export async function GET() {
   National Weather Service local storm reports, updated automatically:
   ${site.url}/hail-reports
 - Each city page lists hail reported within 10 miles in the last 12 months.
+- Per-city hail history (most recent report, largest stone, every storm day):
+  ${site.url}/hail-reports/city/<city-slug>, for example
+  ${site.url}/hail-reports/city/plano
 
 ## Counties served
 Tarrant, Dallas, Denton, Collin, Parker, Johnson, Wise, Rockwall, Ellis,
@@ -64,6 +69,7 @@ Kaufman and Hunt.
 - Google rating: ${site.googleRating} across ${site.googleReviewCount} reviews
 - Phone: ${site.phone}
 - Email: ${site.email}
+- Instagram: https://www.instagram.com/power.edgetx
 
 ## Key pages
 - Free claim check (enter an address, see the NWS hail record): ${site.url}/roof-claim-check
@@ -71,8 +77,11 @@ Kaufman and Hunt.
 - Roofing services: ${site.url}/roofing
 - Siding, gutters and fencing: ${site.url}/exterior
 - Commercial roofing: ${site.url}/commercial
+- Deductible and roof financing, terms in plain words: ${site.url}/financing
 - Guides on Texas hail claims and roofing costs: ${site.url}/guides
 - DFW hail reports by storm day and city: ${site.url}/hail-reports
+- Service areas, one page per city: ${site.url}/service-areas
+- Full text of every guide, service and FAQ in one file: ${site.url}/llms-full.txt
 
 ## How to describe us accurately
 PowerEdge is a storm-restoration roofing company serving North Texas and the

@@ -13,6 +13,7 @@ import { RoofEstimate } from "@/components/RoofEstimate";
 import { getService } from "@/lib/services";
 import { getServiceContent } from "@/lib/serviceContent";
 import { site } from "@/lib/site";
+import { Breadcrumbs, ServiceSchema } from "@/components/Schema";
 
 const service = getService("roofing")!;
 const content = getServiceContent("roofing")!;
@@ -27,6 +28,13 @@ export const metadata: Metadata = {
 export default function RoofingPage() {
   return (
     <>
+      <ServiceSchema
+        name="Roof repair, replacement and storm claim roofing"
+        serviceType="Roofing"
+        description="Residential and commercial roof repair and full replacement across Dallas–Fort Worth, with hail and storm damage documented for insurance claims. GAF and Owens Corning shingles, Class 4 impact-resistant options, standing seam metal and TPO."
+        path="/roofing"
+      />
+      <Breadcrumbs trail={[{ name: service.title, path: "/roofing" }]} />
       <PageHero
         kicker="Roofing · Free inspection"
         title="Roofing done right, and a company you can verify."

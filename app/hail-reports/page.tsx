@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Container, Kicker } from "@/components/ui";
 import { CtaBand } from "@/components/blocks";
 import { site } from "@/lib/site";
+import { Breadcrumbs } from "@/components/Schema";
 import {
   SERVICE_COUNTIES,
   NEAR_MI,
@@ -60,6 +61,7 @@ export default async function HailReportsPage() {
 
   return (
     <>
+      <Breadcrumbs trail={[{ name: "Hail reports", path: "/hail-reports" }]} />
       <section className="relative overflow-hidden bg-ink">
         <div className="absolute inset-0 grid-texture opacity-60" />
         <Container className="relative py-14 sm:py-16">

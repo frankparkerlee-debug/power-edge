@@ -73,7 +73,7 @@ export default async function FreeInspectionPage() {
           <div className="lg:pt-4">
             <Kicker className="mb-5">Free · No obligation · Insured</Kicker>
             <h1 className="font-display text-4xl leading-[0.98] text-fg-inv sm:text-5xl">
-              Your free roof inspection, {" "}
+              Your free roof inspection,{" "}
               <span className="bolt-underline">booked in minutes.</span>
             </h1>
             <p className="mt-6 max-w-md text-lg leading-relaxed text-fg-inv-dim">
