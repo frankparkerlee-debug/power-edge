@@ -68,6 +68,11 @@ export function Footer() {
               </Link>
             </li>
             <li>
+              <Link href="/standards" className="hover:text-bolt">
+                Our standard
+              </Link>
+            </li>
+            <li>
               <Link href="/careers" className="hover:text-bolt">
                 Sales careers, we&apos;re hiring
               </Link>

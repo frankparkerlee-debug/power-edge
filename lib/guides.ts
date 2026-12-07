@@ -68,7 +68,7 @@ export const guides: Guide[] = [
             ["Pitch", "The per-square rate", "Measured on the roof"],
             ["Material", "The per-square rate", "Your choice, quoted side by side"],
             ["Tear-off layers", "Labor and disposal", "Seen at the eave during inspection"],
-            ["Decking", "Added per sheet replaced", "Found during tear-off, agreed in writing first"],
+            ["Decking", "Added per sheet replaced", "Found during tear-off; only soft or rotten boards are replaced"],
             ["Complexity and access", "Labor time", "Seen during inspection"],
           ],
         },

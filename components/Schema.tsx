@@ -100,6 +100,17 @@ export function Schema() {
       ].map((name) => ({
         "@type": "Offer",
         itemOffered: { "@type": "Service", name, areaServed: site.serviceArea },
+        // The written workmanship guarantee (agreement clause 7) on the roof
+        // replacement offers only; it does not cover repairs or exterior work.
+        ...(/roof replacement|roofing repair & replacement/i.test(name)
+          ? {
+              warranty: {
+                "@type": "WarrantyPromise",
+                durationOfWarranty: { "@type": "QuantitativeValue", value: 1, unitCode: "ANN" },
+                description: `${site.workmanshipGuarantee}, in writing, in the agreement`,
+              },
+            }
+          : {}),
       })),
     },
     knowsAbout: [

@@ -18,6 +18,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const coreRoutes = [
     "",
     "/about",
+    "/standards",
     "/contact",
     "/roof-claim-check",
     "/free-inspection",

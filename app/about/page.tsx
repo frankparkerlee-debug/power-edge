@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Container, SectionHeading } from "@/components/ui";
 import { PageHero, CtaBand } from "@/components/blocks";
 import { site } from "@/lib/site";
@@ -46,6 +47,14 @@ export default function AboutPage() {
                 of last year as we grew. We owned it, restructured the crews,
                 and we&apos;re earning back every star. The reviews you read are
                 real, and so is the work behind them.
+              </p>
+              <p>
+                What we commit to on every roof, speed, quality and honesty,
+                with the proof behind each, is written down in one place:{" "}
+                <Link href="/standards" className="font-semibold text-bolt-deep underline">
+                  the PowerEdge standard
+                </Link>
+                .
               </p>
             </div>
           </div>

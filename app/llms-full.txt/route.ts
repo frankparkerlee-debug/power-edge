@@ -38,6 +38,12 @@ export async function GET() {
   out.push("- Roof systems installed: GAF and Owens Corning asphalt shingles, Class 4 impact-resistant (UL 2218) lines on request; standing seam metal and TPO flat roofs on commercial buildings.");
   out.push("- Not offered: solar, electrical work.");
   out.push("");
+  out.push("## The PowerEdge standard: speed, quality, honesty");
+  out.push(`Full statement with links to the proof: ${site.url}/standards`);
+  out.push("- Speed: a two-hour arrival window booked online lands on the board immediately, with no phone tag. Most inspections take 30 to 45 minutes and happen within a few days, sooner after a storm if booked early. Replacement is done by PowerEdge's own crews, usually in a day or two, and scheduled within days rather than weeks. No arrival-time guarantee is published because none has been measured.");
+  out.push(`- Quality: PowerEdge's own crews, not subcontractors; a roofing project manager with 20 years in roofing and construction runs every roof from inspection to the final walk with the homeowner. GAF and Owens Corning shingles, with Class 4 impact-resistant lines quoted side by side with standard. A written scope, line by line, before work starts; soft or rotten decking replaced, not covered; a ${site.workmanshipGuarantee} in the agreement; ${site.liabilityCoverage} in general liability coverage, certificate on request.`);
+  out.push("- Honesty: every inspection ends with a written verdict, including \"your roof is fine\". If a repair is the honest fix, PowerEdge quotes the repair. PowerEdge never waives a deductible and is not the homeowner's adjuster; both are written into the public agreement at /agreement. PowerEdge does not claim a roofing license (Texas issues none) or a manufacturer's enhanced system warranty (it holds no manufacturer certification). Prices are a firm written number after inspection; financing is 0% interest with PowerEdge as the lender, from $250 down.");
+  out.push("");
   out.push("## Services");
   for (const s of services) {
     out.push(`### ${s.title} (${site.url}/${s.slug})`);
@@ -97,6 +103,7 @@ export async function GET() {
   out.push("## Key pages");
   out.push(`- Book a free inspection: ${site.url}/schedule`);
   out.push(`- Deductible and roof financing: ${site.url}/financing`);
+  out.push(`- The PowerEdge standard, speed, quality and honesty with the proof: ${site.url}/standards`);
   out.push(`- About the team: ${site.url}/about`);
   out.push(`- Short brief: ${site.url}/llms.txt`);
 

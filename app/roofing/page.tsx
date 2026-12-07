@@ -79,6 +79,7 @@ export default function RoofingPage() {
           </div>
           <ul className="mt-8 space-y-2 text-sm">
             {[
+              { href: "/standards", t: "The PowerEdge standard: fast, done right, and honest, in writing" },
               { href: "/guides/class-4-impact-resistant-shingles-texas", t: "Are Class 4 impact-resistant shingles worth it in North Texas?" },
               { href: "/guides/best-roofing-material-for-hail-texas", t: "What's the best roofing material for hail in North Texas?" },
               { href: "/guides/what-is-a-roof-system", t: "What goes into a roof system, and what should you ask your roofer?" },
