@@ -14,7 +14,10 @@ import { NEAR_MI, SERVICE_COUNTIES, allCitiesHail, niceDay, serviceAreaHail, sto
  * 16 city pages a parent (breadcrumbs, internal links) and answers "do you
  * cover X" for the whole of North Texas in one place.
  */
-export const revalidate = 21600;
+// Rendered per request so the page never ships empty from a build that has no
+// database access (a container build carries no secrets). The hail data itself
+// is still cached for 6 hours by the fetch in lib/hailHistory.ts.
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Service Areas: DFW & North Texas Roofing",
