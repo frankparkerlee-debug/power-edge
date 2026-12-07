@@ -6,6 +6,7 @@ import { CtaBand } from "@/components/blocks";
 import { FaqSection } from "@/components/service-blocks";
 import { site } from "@/lib/site";
 import { cities } from "@/lib/cities";
+import { Breadcrumbs, BUSINESS_ID, DEFAULT_IMAGE } from "@/components/Schema";
 import { haversineMi } from "@/lib/storm";
 import {
   NEAR_MI,
@@ -93,16 +94,20 @@ export default async function StormDayPage({ params }: { params: Promise<{ date:
     "@context": "https://schema.org",
     "@type": "Article",
     headline: `Hail reported on ${niceDay(date)} in North Texas`,
+    description: `${day.reports} National Weather Service hail report${day.reports === 1 ? "" : "s"} in ${day.counties.join(", ")}; largest ${stoneSize(day.maxIn)}${day.biggestTown ? ` near ${day.biggestTown}` : ""}.`,
+    image: [DEFAULT_IMAGE],
+    inLanguage: "en-US",
     datePublished: `${date}T23:00:00-05:00`,
-    dateModified: new Date().toISOString(),
-    author: { "@type": "Organization", name: site.legalName, url: site.url },
-    publisher: { "@type": "Organization", name: site.legalName, url: site.url },
+    dateModified: `${date}T23:59:00-05:00`,
+    author: { "@type": "Organization", "@id": BUSINESS_ID, name: site.legalName, url: site.url },
+    publisher: { "@type": "Organization", "@id": BUSINESS_ID, name: site.legalName, url: site.url },
     isBasedOn: "https://www.weather.gov/fwd/",
     mainEntityOfPage: `${site.url}/hail-reports/${date}`,
   };
 
   return (
     <>
+      <Breadcrumbs trail={[{ name: "Hail reports", path: "/hail-reports" }, { name: niceDay(date), path: `/hail-reports/${date}` }]} />
       <section className="relative overflow-hidden bg-ink">
         <div className="absolute inset-0 grid-texture opacity-60" />
         <Container className="relative py-14 sm:py-16">

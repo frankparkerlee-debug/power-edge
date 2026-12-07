@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { site } from "@/lib/site";
+import { Breadcrumbs, ServiceSchema } from "@/components/Schema";
 import { Container, SectionHeading } from "@/components/ui";
 import { PageHero, CtaBand, FeatureList } from "@/components/blocks";
 import {
@@ -25,6 +26,13 @@ export const metadata: Metadata = {
 export default function CommercialPage() {
   return (
     <>
+      <ServiceSchema
+        name="Commercial roofing"
+        serviceType="Commercial roofing"
+        description="Commercial roof repair and replacement across Dallas–Fort Worth for property managers and business owners: standing seam metal and TPO flat roofs, scheduled around the operation and documented for the owner's records."
+        path="/commercial"
+      />
+      <Breadcrumbs trail={[{ name: service.title, path: "/commercial" }]} />
       <PageHero
         kicker="Commercial · Property managers"
         title="One insured, accountable partner for your roof."

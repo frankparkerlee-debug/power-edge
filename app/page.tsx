@@ -413,7 +413,7 @@ function ClaimCheckBand() {
             <div className="p-9 sm:p-12">
               <Kicker className="mb-5">Free 60-second claim check</Kicker>
               <h2 className="font-display text-3xl font-bold leading-tight text-fg-inv sm:text-4xl">
-                Did hail hit near your home? Find out before you call anyone.
+                Was hail reported near your home? Find out before you call anyone.
               </h2>
               <p className="mt-4 text-fg-inv-dim">
                 Enter your address and answer three quick questions. We check

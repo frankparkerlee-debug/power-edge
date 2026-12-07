@@ -10,7 +10,7 @@ import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   alternates: { canonical: `${site.url}/roof-claim-check` },
-  title: "Did Hail Hit Near Your Home? Free DFW Roof Check",
+  title: "Was Hail Reported Near Your Home? Free DFW Roof Claim Check",
   description:
     "Enter your address and see the hail the National Weather Service reported near your home, in seconds. Free, no obligation.",
 };

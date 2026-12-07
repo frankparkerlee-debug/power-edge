@@ -11,10 +11,14 @@ export const metadata: Metadata = {
   alternates: { canonical: `${site.url}/financing` },
   title: "Roof & Deductible Financing in DFW",
   description:
-    "Can't cover your roof deductible up front? Finance it from $250 down and get the work scheduled now, across Dallas–Fort Worth.",
+    "Can't cover your roof deductible up front? PowerEdge finances it in house: 4 or 12 monthly payments at 0% interest, from $250 down, across Dallas–Fort Worth.",
 };
 
 const faqs = [
+  {
+    q: "Does PowerEdge finance roof deductibles in Texas?",
+    a: "Yes. PowerEdge finances insurance deductibles and full roof projects in house: 4 monthly payments or 12 monthly payments, both at 0% interest, from as little as $250 down, subject to approval. PowerEdge is the lender; there is no third-party loan. You always pay your full deductible over time.",
+  },
   {
     q: "Is financing my roof deductible legal in Texas?",
     a: "Yes. Texas law (HB 2102) bans a contractor from waiving, paying, or absorbing your deductible, but financing it is legal, because you still pay your full deductible over time. A payment plan is fully compliant; a waiver is a crime.",
@@ -44,7 +48,7 @@ const faqs = [
 const steps = [
   "Free inspection, we document the damage for your claim",
   "You choose: finance your deductible, or the full project",
-  "Start for as little as $250 down, with low monthly payments (subject to approval)",
+  "Start for as little as $250 down, in 4 or 12 monthly payments at 0% interest (subject to approval)",
   "We schedule the work now so you don't wait to save up",
 ];
 
@@ -54,7 +58,7 @@ export default function FinancingPage() {
       <PageHero
         kicker="Roof & deductible financing · Dallas–Fort Worth"
         title="Can't cover your deductible? We finance it ourselves."
-        intro="Your roof can't be replaced until the deductible's handled, but you don't have to pay it in one lump sum. We finance it ourselves, in house, rather than handing you to a lender: from as little as $250 down, with the rest in low monthly payments while the work gets going. You always pay your full deductible over time; we never waive it (that's illegal in Texas)."
+        intro="Your roof can't be replaced until the deductible's handled, but you don't have to pay it in one lump sum. We finance it ourselves, in house, rather than handing you to a lender: from as little as $250 down, with the rest in 4 or 12 monthly payments at 0% interest while the work gets going. You always pay your full deductible over time; we never waive it (that's illegal in Texas)."
         badge="See my payment, no credit impact"
         badgeHref="#prequal"
       />

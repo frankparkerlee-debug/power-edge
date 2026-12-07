@@ -84,7 +84,7 @@ export function DfwHailActivity() {
           ) : (
             <>
               <h2 className="font-display text-4xl font-extrabold leading-[1.05] text-fg-inv sm:text-5xl">
-                DFW is the #1 hail metro
+                DFW is the #1 hail metro{" "}
                 <br />
                 in the country.
               </h2>

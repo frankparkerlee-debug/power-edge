@@ -13,6 +13,7 @@ import { RoofEstimate } from "@/components/RoofEstimate";
 import { getService } from "@/lib/services";
 import { getServiceContent } from "@/lib/serviceContent";
 import { site } from "@/lib/site";
+import { Breadcrumbs, ServiceSchema } from "@/components/Schema";
 
 const service = getService("roofing")!;
 const content = getServiceContent("roofing")!;
@@ -27,6 +28,13 @@ export const metadata: Metadata = {
 export default function RoofingPage() {
   return (
     <>
+      <ServiceSchema
+        name="Roof repair, replacement and storm claim roofing"
+        serviceType="Roofing"
+        description="Residential and commercial roof repair and full replacement across Dallas–Fort Worth, with hail and storm damage documented for insurance claims. GAF and Owens Corning shingles, Class 4 impact-resistant options, standing seam metal and TPO."
+        path="/roofing"
+      />
+      <Breadcrumbs trail={[{ name: service.title, path: "/roofing" }]} />
       <PageHero
         kicker="Roofing · Free inspection"
         title="Roofing done right, and a company you can verify."
@@ -71,6 +79,7 @@ export default function RoofingPage() {
           </div>
           <ul className="mt-8 space-y-2 text-sm">
             {[
+              { href: "/standards", t: "The PowerEdge standard: fast, done right, and honest, in writing" },
               { href: "/guides/class-4-impact-resistant-shingles-texas", t: "Are Class 4 impact-resistant shingles worth it in North Texas?" },
               { href: "/guides/best-roofing-material-for-hail-texas", t: "What's the best roofing material for hail in North Texas?" },
               { href: "/guides/what-is-a-roof-system", t: "What goes into a roof system, and what should you ask your roofer?" },

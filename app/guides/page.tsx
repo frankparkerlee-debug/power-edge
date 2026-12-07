@@ -4,6 +4,7 @@ import { Container, Kicker } from "@/components/ui";
 import { CtaBand } from "@/components/blocks";
 import { guides } from "@/lib/guides";
 import { site } from "@/lib/site";
+import { Breadcrumbs } from "@/components/Schema";
 
 export const metadata: Metadata = {
   title: "Roofing Guides for Texas Homeowners",
@@ -15,6 +16,7 @@ export const metadata: Metadata = {
 export default function GuidesIndexPage() {
   return (
     <>
+      <Breadcrumbs trail={[{ name: "Guides", path: "/guides" }]} />
       <section className="relative overflow-hidden bg-ink">
         <div className="absolute inset-0 grid-texture opacity-60" />
         <Container className="relative py-14 sm:py-20">

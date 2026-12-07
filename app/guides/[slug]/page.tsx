@@ -6,6 +6,7 @@ import { CtaBand } from "@/components/blocks";
 import { FaqSection } from "@/components/service-blocks";
 import { guides, getGuide } from "@/lib/guides";
 import { site } from "@/lib/site";
+import { Breadcrumbs, BUSINESS_ID, DEFAULT_IMAGE } from "@/components/Schema";
 
 export function generateStaticParams() {
   return guides.map((g) => ({ slug: g.slug }));
@@ -40,9 +41,11 @@ export default async function GuidePage({
     "@type": "Article",
     headline: g.h1,
     description: g.description,
+    image: [DEFAULT_IMAGE],
+    inLanguage: "en-US",
     datePublished: g.datePublished,
     dateModified: g.dateModified ?? g.datePublished,
-    author: { "@type": "Organization", name: site.legalName, url: site.url },
+    author: { "@type": "Organization", "@id": BUSINESS_ID, name: site.legalName, url: site.url },
     ...(g.sources?.length ? { citation: g.sources.map((x) => x.url) } : {}),
     publisher: {
       "@type": "Organization",
@@ -50,14 +53,6 @@ export default async function GuidePage({
       logo: { "@type": "ImageObject", url: `${site.url}/brand/poweredge-icon.png` },
     },
     mainEntityOfPage: `${site.url}/guides/${g.slug}`,
-  };
-  const breadcrumbSchema = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Guides", item: `${site.url}/guides` },
-      { "@type": "ListItem", position: 2, name: g.h1, item: `${site.url}/guides/${g.slug}` },
-    ],
   };
 
   const others = guides.filter((x) => x.slug !== g.slug);
@@ -113,6 +108,37 @@ export default async function GuidePage({
                       ))}
                     </ul>
                   )}
+                  {s.table && (
+                    <div className="mt-5 overflow-x-auto rounded-card border border-paper-2 bg-white">
+                      <table className="w-full min-w-[520px] text-left text-sm">
+                        {s.table.caption && (
+                          <caption className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-fg-dim">
+                            {s.table.caption}
+                          </caption>
+                        )}
+                        <thead className="bg-paper text-xs uppercase tracking-wider text-fg-dim">
+                          <tr>
+                            {s.table.head.map((h) => (
+                              <th key={h} scope="col" className="px-4 py-3 font-semibold">
+                                {h}
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-paper-2">
+                          {s.table.rows.map((row) => (
+                            <tr key={row.join("|")}>
+                              {row.map((cell, j) => (
+                                <td key={j} className={j === 0 ? "px-4 py-3 font-semibold text-fg" : "px-4 py-3 text-fg-dim"}>
+                                  {cell}
+                                </td>
+                              ))}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
@@ -163,11 +189,7 @@ export default async function GuidePage({
         // eslint-disable-next-line react/no-danger
         dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
       />
-      <script
-        type="application/ld+json"
-        // eslint-disable-next-line react/no-danger
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
-      />
+      <Breadcrumbs trail={[{ name: "Guides", path: "/guides" }, { name: g.h1, path: `/guides/${g.slug}` }]} />
     </>
   );
 }

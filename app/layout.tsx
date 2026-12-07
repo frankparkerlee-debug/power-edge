@@ -33,6 +33,22 @@ export const metadata: Metadata = {
     url: site.url,
     siteName: site.name,
     type: "website",
+    locale: "en_US",
+    images: [
+      {
+        url: "/brand/og-default.png",
+        width: 1200,
+        height: 630,
+        alt: "PowerEdge Roofing & Home Repair, Dallas–Fort Worth storm roof restoration",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${site.legalName} | Storm Roof Restoration, Verified`,
+    description:
+      "The insurance-first DFW roof team you can actually verify, free inspections, an honest verdict in writing, insured and accountable.",
+    images: ["/brand/og-default.png"],
   },
 };
 

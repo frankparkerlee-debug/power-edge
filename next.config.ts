@@ -7,6 +7,14 @@ const nextConfig: NextConfig = {
   ...(process.env.NEXT_OUTPUT === "standalone" ? { output: "standalone" as const } : {}),
   async redirects() {
     return [
+      // One canonical host. www never resolved to a separate site, but a
+      // request that reaches us on it should land on the apex, not duplicate it.
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www.poweredgetx.com" }],
+        destination: "https://poweredgetx.com/:path*",
+        permanent: true,
+      },
       // SMS terms were consolidated into the main Terms & Conditions.
       { source: "/sms-terms", destination: "/terms", permanent: true },
       // Residential electrical retired as a standalone service — electrical now

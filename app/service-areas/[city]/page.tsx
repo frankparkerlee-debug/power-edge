@@ -7,6 +7,7 @@ import { FaqSection } from "@/components/service-blocks";
 import { cities, getCity, type City } from "@/lib/cities";
 import { services } from "@/lib/services";
 import { site } from "@/lib/site";
+import { Breadcrumbs } from "@/components/Schema";
 import {
   NEAR_MI,
   PAGE_MIN_IN,
@@ -57,7 +58,7 @@ function cityFaqs(c: City, h: CityHail) {
     },
     {
       q: `How much does a roof replacement cost in ${c.name}?`,
-      a: `Most ${c.name} asphalt roofs start around $400–$450 per square (100 sq ft) installed, with premium materials and add-ons running higher. On a covered storm claim you typically pay only your deductible, and you can finance that from $250 down. A free inspection gets you exact numbers in writing.`,
+      a: `Roofs are priced by the square (100 sq ft of roof surface), so the number depends on your roof's size, pitch, material, tear-off and decking, not on a city average. On a covered storm claim you typically pay only your deductible, and you can finance that from $250 down. A free inspection in ${c.name} gets you an exact price in writing, with standard and Class 4 shingles side by side.`,
     },
     {
       q: `Hail was reported near my ${c.name} home. Do I have an insurance claim?`,
@@ -86,6 +87,7 @@ export default async function CityPage({
 
   return (
     <>
+      <Breadcrumbs trail={[{ name: "Service areas", path: "/service-areas" }, { name: c.name, path: `/service-areas/${c.slug}` }]} />
       <section className="relative overflow-hidden bg-ink">
         <div className="absolute inset-0 grid-texture opacity-60" />
         <div className="absolute -right-32 -top-32 h-80 w-80 rounded-full bg-bolt/15 blur-[120px]" />
@@ -161,7 +163,10 @@ export default async function CityPage({
 
           <div className="mt-10">
             <p className="text-sm text-fg-dim">
-              Other areas we serve:{" "}
+              <Link href="/service-areas" className="font-semibold text-fg underline-offset-2 hover:text-bolt-deep hover:underline">
+                All service areas
+              </Link>
+              {" · "}Other areas we serve:{" "}
               {cities
                 .filter((x) => x.slug !== c.slug)
                 .map((x, i, arr) => (
@@ -212,6 +217,10 @@ export default async function CityPage({
           <p className="mt-5 text-sm text-fg-dim">
             Reports within {NEAR_MI} miles of {c.name}’s center, from the National Weather Service. A report marks where hail
             was seen, not every street it fell on.{" "}
+            <Link href={`/hail-reports/city/${c.slug}`} className="font-semibold text-bolt-deep underline">
+              Every hail report near {c.name}
+            </Link>{" "}
+            ·{" "}
             <Link href="/hail-reports" className="font-semibold text-bolt-deep underline">
               All DFW hail reports
             </Link>{" "}

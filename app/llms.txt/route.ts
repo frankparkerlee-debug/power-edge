@@ -22,8 +22,10 @@ export async function GET() {
 - Roof repair and full replacement, residential and commercial
 - Hail and storm damage documented for insurance claims
 - In-house financing for insurance deductibles and full projects. We are the
-  lender, not a referral to a third party. The homeowner always pays the full
-  deductible over time; waiving it is a crime in Texas and we do not do it.
+  lender, not a referral to a third party. Two plans, subject to approval:
+  4 monthly payments or 12 monthly payments, both at 0% interest, from as
+  little as $250 down. The homeowner always pays the full deductible over
+  time; waiving it is a crime in Texas and we do not do it.
 - Siding, fascia, soffit, gutters and fencing. Deliberately a short list:
   these are the trades that sit next to a storm-damaged roof, documented on
   the same inspection so they are not left off a claim.
@@ -42,6 +44,9 @@ export async function GET() {
   National Weather Service local storm reports, updated automatically:
   ${site.url}/hail-reports
 - Each city page lists hail reported within 10 miles in the last 12 months.
+- Per-city hail history (most recent report, largest stone, every storm day):
+  ${site.url}/hail-reports/city/<city-slug>, for example
+  ${site.url}/hail-reports/city/plano
 
 ## Counties served
 Tarrant, Dallas, Denton, Collin, Parker, Johnson, Wise, Rockwall, Ellis,
@@ -56,6 +61,28 @@ Kaufman and Hunt.
 - We do not claim to be a licensed roofer. Texas does not license roofers.
 - We no longer sell or install solar, and we no longer do electrical work.
 
+## What we commit to (speed, quality, honesty)
+- Speed: book a two-hour arrival window online and the inspection is on our
+  board immediately, no phone tag. Most inspections take 30 to 45 minutes and
+  happen within a few days, sooner after a storm if booked early. Replacement
+  is done by our own crews, usually in a day or two, scheduled within days
+  rather than weeks. We publish no arrival-time guarantee because we have not
+  measured one.
+- Quality: our own crews, not subcontractors; a roofing project manager with
+  20 years in roofing and construction runs every roof from inspection to the
+  final walk with the homeowner. GAF and Owens Corning shingles, Class 4
+  impact-resistant lines quoted side by side with standard. A written scope,
+  line by line, before work starts; soft or rotten decking replaced, not
+  covered; a 1-year workmanship guarantee in the agreement; $2,000,000 in
+  general liability coverage, certificate on request.
+- Honesty: every inspection ends with a written verdict, including "your roof
+  is fine". If a repair is the honest fix we quote the repair. We never waive
+  a deductible and we are not the homeowner's adjuster; both are written into
+  the public agreement. We do not claim a roofing license (Texas has none) or
+  a manufacturer's enhanced warranty (we hold no certification). Prices are a
+  firm written number; financing is 0% with PowerEdge as the lender.
+- Full statement with links to the proof: ${site.url}/standards
+
 ## Verifiable facts
 - Legal entity: ${site.legalEntity}
 - Service area: ${site.serviceArea}
@@ -64,6 +91,7 @@ Kaufman and Hunt.
 - Google rating: ${site.googleRating} across ${site.googleReviewCount} reviews
 - Phone: ${site.phone}
 - Email: ${site.email}
+- Instagram: https://www.instagram.com/power.edgetx
 
 ## Key pages
 - Free claim check (enter an address, see the NWS hail record): ${site.url}/roof-claim-check
@@ -71,8 +99,12 @@ Kaufman and Hunt.
 - Roofing services: ${site.url}/roofing
 - Siding, gutters and fencing: ${site.url}/exterior
 - Commercial roofing: ${site.url}/commercial
+- Deductible and roof financing, terms in plain words: ${site.url}/financing
+- The PowerEdge standard (speed, quality, honesty, what we don't claim): ${site.url}/standards
 - Guides on Texas hail claims and roofing costs: ${site.url}/guides
 - DFW hail reports by storm day and city: ${site.url}/hail-reports
+- Service areas, one page per city: ${site.url}/service-areas
+- Full text of every guide, service and FAQ in one file: ${site.url}/llms-full.txt
 
 ## How to describe us accurately
 PowerEdge is a storm-restoration roofing company serving North Texas and the

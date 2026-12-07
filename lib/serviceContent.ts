@@ -41,7 +41,7 @@ export const serviceContent: Record<string, Content> = {
       },
       {
         q: "How fast can you replace my roof?",
-        a: "Because the work is done by our own crews rather than subcontractors we chase, we can usually schedule within days, not weeks.",
+        a: "Book a two-hour arrival window online and the inspection is on our board immediately; most happen within a few days. Because the work is done by our own crews rather than subcontractors we chase, replacement is usually scheduled within days, not weeks, and takes a day or two on most homes.",
       },
       {
         q: "How much does a new roof cost?",
@@ -50,6 +50,14 @@ export const serviceContent: Record<string, Content> = {
       {
         q: "Do you do repairs, or only full replacements?",
         a: "Both. If a repair is the honest fix, we'll tell you, we don't push a replacement you don't need.",
+      },
+      {
+        q: "Will you tell me if I don't need a new roof?",
+        a: "Yes. Every inspection ends with a written verdict, and \"your roof is fine\" is one of them. If a repair is the honest fix we quote the repair, not a replacement you don't need, and whether to file a claim is always your call.",
+      },
+      {
+        q: "What warranty comes with a PowerEdge roof?",
+        a: "Your GAF or Owens Corning shingles carry the manufacturer's standard limited warranty, and we put a 1-year workmanship guarantee in writing in the agreement, backed by $2,000,000 in liability coverage. We don't currently offer the manufacturers' enhanced system warranties.",
       },
     ],
   },

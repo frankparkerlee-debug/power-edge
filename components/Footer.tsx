@@ -58,8 +58,18 @@ export function Footer() {
               </Link>
             </li>
             <li>
+              <Link href="/hail-reports" className="hover:text-bolt">
+                DFW hail reports
+              </Link>
+            </li>
+            <li>
               <Link href="/about" className="hover:text-bolt">
                 About us
+              </Link>
+            </li>
+            <li>
+              <Link href="/standards" className="hover:text-bolt">
+                Our standard
               </Link>
             </li>
             <li>
@@ -72,7 +82,9 @@ export function Footer() {
 
         <div>
           <h3 className="font-display text-sm font-bold uppercase tracking-wider text-fg-inv">
-            Service areas
+            <Link href="/service-areas" className="hover:text-bolt">
+              Service areas
+            </Link>
           </h3>
           <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm">
             {cities.map((c) => (

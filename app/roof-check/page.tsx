@@ -19,7 +19,7 @@ export default function RoofCheckPage() {
         <div className="lg:pt-6">
           <Kicker className="mb-5">Free · 60 seconds · No phone tree</Kicker>
           <h1 className="font-display text-4xl leading-[0.98] text-fg-inv sm:text-5xl">
-            Is your Texas roof
+            Is your Texas roof{" "}
             <br />
             <span className="bolt-underline">still fully covered?</span>
           </h1>

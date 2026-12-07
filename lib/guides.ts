@@ -2,7 +2,8 @@
 // headings with concise, extractable answers (what LLMs quote and what ranks).
 // All facts grounded in verified research, no fabricated stats. Edit copy here.
 
-export type GuideSection = { h: string; p: string[]; bullets?: string[] };
+export type GuideTable = { caption?: string; head: string[]; rows: string[][] };
+export type GuideSection = { h: string; p: string[]; bullets?: string[]; table?: GuideTable };
 export type Guide = {
   slug: string;
   title: string; // <title>
@@ -24,74 +25,89 @@ export type Guide = {
 export const guides: Guide[] = [
   {
     slug: "roof-replacement-cost-dallas-fort-worth",
-    title: "How Much Does a Roof Replacement Cost in Dallas–Fort Worth? (2026)",
+    title: "How Much Does a Roof Replacement Cost in Dallas–Fort Worth? How the Price Is Built (2026)",
     h1: "How much does a roof replacement cost in Dallas–Fort Worth?",
     description:
-      "A straight answer on DFW roof replacement cost in 2026, how roofing is priced by the square, what changes the price, and how to get an exact number from your address.",
+      "How DFW roof replacement is priced in 2026: the roofing square, the six things that move the number, what you actually pay on a storm claim, and how to get an exact price in writing without a sales pitch.",
     category: "Cost guide",
     datePublished: "2026-06-30",
+    dateModified: "2026-12-07",
     readMins: 5,
     intro:
-      "Most roofers won't give you a number until a salesperson is in your living room. We'll just tell you how it works, and you can measure your own roof in seconds with our instant estimator.",
+      "Most roofers won't give you a number until a salesperson is in your living room, and most online price tables are national averages dressed up as local ones. Here is how the price is actually built, what you pay when insurance is involved, and how to get an exact figure for your roof.",
     sections: [
       {
-        h: "What does a new roof cost in DFW?",
+        h: "How is a roof replacement priced?",
         p: [
-          "Roofing is priced by the \"square\", one square equals 100 square feet of roof surface. In the Dallas–Fort Worth area, a quality architectural asphalt shingle roof installed typically runs about $400–$450 per square at PowerEdge, all-in.",
-          "A typical single-story home has roughly 20–35 squares of roof once pitch and overhangs are counted, so most asphalt re-roofs land in a broad range, which is exactly why a real measurement matters more than a phone guess.",
+          "Roofing is priced by the \"square\": one square is 100 square feet of roof surface. A roofer measures your roof, divides by 100, adds roughly 10% for waste and cuts, and multiplies by a per-square rate that already includes tear-off, underlayment, shingles, flashing, ventilation, labor and haul-off.",
+          "That is why two neighbors with the same floor plan can get different prices: a steeper pitch, an extra layer to tear off, or rotten decking changes the square count or the rate.",
         ],
       },
       {
-        h: "What is a \"roofing square,\" and how many will my roof need?",
+        h: "How many squares is my roof?",
         p: [
-          "A roofing square is 100 sq ft of actual roof surface, not floor space. Your roof area is larger than your home's footprint because of pitch (slope) and overhangs.",
-          "Our instant estimator measures your roof's true surface area from satellite imagery, divides by 100 to get squares, adds about 10% for waste and cuts, and multiplies by our per-square rate. You get a ballpark in seconds, no sales call.",
+          "More than your home's floor area. Pitch and overhangs add surface, so a single-story home is often 20 to 35 squares once the slopes are measured. The only way to know is to measure the roof, which is what a free inspection does.",
         ],
       },
       {
-        h: "What changes the price of a roof?",
-        p: ["A few factors move the number up or down:"],
+        h: "What changes the price?",
+        p: ["Six things move the number, roughly in this order:"],
         bullets: [
-          "Size, more squares, more cost (the biggest driver).",
-          "Pitch, steeper roofs are slower and more dangerous to work, so they cost more.",
-          "Material, architectural asphalt vs. premium designer shingles, metal, or tile.",
-          "Tear-off, removing one or more existing layers and hauling them off.",
-          "Decking, rotten or damaged decking under the shingles must be replaced.",
-          "Access and complexity, valleys, dormers, steep multi-story sections, and tight access.",
+          "Size: more squares, more cost. The biggest driver by far.",
+          "Pitch: steep roofs are slower and more dangerous to work, so the rate goes up.",
+          "Material: architectural asphalt is the baseline; Class 4 impact-resistant shingles, metal and tile cost more.",
+          "Tear-off: removing one or more existing layers and hauling them away.",
+          "Decking: rotten or soft decking under the shingles has to be replaced before anything goes on top.",
+          "Complexity and access: valleys, dormers, multiple stories, tight lots.",
         ],
+        table: {
+          caption: "What each factor does to the price",
+          head: ["Factor", "What it changes", "How you find out"],
+          rows: [
+            ["Size", "The square count", "Measured on the roof"],
+            ["Pitch", "The per-square rate", "Measured on the roof"],
+            ["Material", "The per-square rate", "Your choice, quoted side by side"],
+            ["Tear-off layers", "Labor and disposal", "Seen at the eave during inspection"],
+            ["Decking", "Added per sheet replaced", "Found during tear-off; only soft or rotten boards are replaced"],
+            ["Complexity and access", "Labor time", "Seen during inspection"],
+          ],
+        },
       },
       {
-        h: "Will insurance pay for my new roof?",
+        h: "What do I actually pay on a storm claim?",
         p: [
-          "Often, yes. If your roof was damaged by hail or wind, a Texas homeowners policy frequently covers the replacement, and you typically pay only your deductible, not the full retail price.",
-          "The catch is timing and documentation. See our guide on Texas hail-damage insurance claims for the honest step-by-step, including the rules a legitimate contractor follows.",
+          "If hail or wind damaged your roof and your policy covers it, you typically pay your deductible and the insurer pays the rest of the approved scope. Texas wind and hail deductibles are often 1% to 2% of the home's insured value, so the deductible, not the roof price, is usually the number that matters.",
+          "Texas law does not let a roofer waive or absorb that deductible. PowerEdge finances it in house, in 4 or 12 monthly payments at 0% interest, from as little as $250 down, subject to approval.",
         ],
       },
       {
         h: "How do I get an exact price?",
         p: [
-          "An instant estimate gets you a ballpark; an exact price comes from a free on-site measurement where we confirm the roof, the decking, and the scope. There's no charge and no obligation, and if a repair is the honest fix instead of a replacement, we'll tell you.",
+          "A free on-site inspection: we measure the roof, check the decking and layers, and give you a written price with standard and Class 4 shingles side by side. There is no charge and no obligation, and if a repair is the honest fix instead of a replacement, we tell you that in writing.",
         ],
       },
     ],
     faqs: [
       {
         q: "How much is a new roof in Dallas–Fort Worth in 2026?",
-        a: "Quality architectural asphalt shingle roofs at PowerEdge run about $400–$450 per roofing square installed. Total cost depends on your roof's size, pitch, material, and tear-off, measure yours instantly with our roof estimator for a real ballpark.",
+        a: "It depends on the square count (100 sq ft units of roof surface), pitch, material, tear-off and decking, so a reliable number comes from measuring your roof, not from a city average. On a covered storm claim you typically pay only your deductible. A free inspection gets you an exact price in writing.",
       },
       {
         q: "What is a roofing square?",
         a: "A roofing square is 100 square feet of roof surface. Roofs are priced per square. Your roof has more squares than your home's floor area because of pitch and overhangs.",
       },
       {
-        q: "Is a roof estimate from my address accurate?",
-        a: "Our estimator measures your roof's surface area from satellite imagery, so the square count is accurate. The dollar range is a ballpark, your exact price is confirmed with a free on-site measurement.",
+        q: "Does a free inspection commit me to anything?",
+        a: "No. You get photos, a written verdict and a written price. Whether to repair, replace or file a claim stays your call.",
       },
     ],
     cta: {
-      heading: "See your roof's cost in seconds.",
-      sub: "Enter your address, we measure your roof from satellite imagery and give you an honest range on the spot.",
+      heading: "Get your roof's exact price in writing.",
+      sub: "A free on-site measurement, standard and Class 4 quoted side by side, and an honest answer if your roof doesn't need replacing at all.",
     },
+    sources: [
+      { label: "Texas Department of Insurance: homeowners insurance guide (deductibles and discounts)", url: "https://www.tdi.texas.gov/pubs/consumer/cb025.html" },
+    ],
   },
 
   {
@@ -170,7 +186,7 @@ export const guides: Guide[] = [
       },
     ],
     cta: {
-      heading: "Think hail hit your roof?",
+      heading: "Was hail reported near your home?",
       sub: "Check your address for reported hail free, then book a no-pressure inspection. We document your damage by the book.",
     },
   },
@@ -312,6 +328,7 @@ export const guides: Guide[] = [
       "What a Class 4 (UL 2218) shingle rating means, whether Texas insurers discount it, and how to decide if the upgrade is worth it on a Dallas–Fort Worth roof.",
     category: "Roof systems",
     datePublished: "2026-11-17",
+    dateModified: "2026-12-07",
     readMins: 5,
     intro:
       "If you're replacing a roof in Dallas–Fort Worth, someone will ask whether you want Class 4 shingles. Here's what the rating actually means, what it doesn't promise, and how to find out if your insurer will give you a discount for it.",
@@ -322,6 +339,16 @@ export const guides: Guide[] = [
           "Class 4 is the highest rating in UL 2218, the standard impact test for roofing. To earn it, a shingle is struck twice in about the same spot by a 2-inch steel ball dropped from 20 feet, and the back of the shingle can't show any tearing, cracking or opening.",
           "The lower classes use smaller balls from lower heights: Class 3 is a 1¾-inch ball from 17 feet, Class 2 a 1½-inch ball from 15 feet, and Class 1 a 1¼-inch ball from 12 feet. The test measures impact only. It doesn't measure how a shingle weathers or ages.",
         ],
+        table: {
+          caption: "The UL 2218 impact test by class",
+          head: ["Class", "Steel ball", "Dropped from", "Passes if"],
+          rows: [
+            ["Class 1", "1¼ inch", "12 feet", "No tear, crack or opening on the back after two hits"],
+            ["Class 2", "1½ inch", "15 feet", "Same"],
+            ["Class 3", "1¾ inch", "17 feet", "Same"],
+            ["Class 4", "2 inch", "20 feet", "Same (the highest rating)"],
+          ],
+        },
       },
       {
         h: "Does a Class 4 roof lower your insurance in Texas?",
@@ -397,6 +424,7 @@ export const guides: Guide[] = [
       "Asphalt, Class 4 impact-resistant shingles, standing seam metal, tile: how each holds up to Dallas–Fort Worth hail, and how to choose.",
     category: "Roof systems",
     datePublished: "2026-11-17",
+    dateModified: "2026-12-07",
     readMins: 5,
     intro:
       "Every roofing material can be damaged by big enough hail. The question is which one gives you the best protection for the money in a place where hail comes almost every year. Here's how the common choices compare for a Dallas–Fort Worth home.",
@@ -416,6 +444,16 @@ export const guides: Guide[] = [
           "Standing seam metal: very durable and long-lived, and many panels carry a Class 4 rating. Hail can still leave dents that don't leak, so ask your insurer how it treats cosmetic dents on a metal roof.",
           "Concrete tile, clay tile and slate: heavy and long-lasting, but rigid materials can crack under large hail. If you want one, ask for a product rated Class 4 under FM 4473, the impact test for rigid roofing.",
         ],
+        table: {
+          caption: "Roofing materials compared for North Texas hail",
+          head: ["Material", "Impact rating to look for", "How it takes hail", "Watch for"],
+          rows: [
+            ["Architectural asphalt shingles", "Often none, or Class 2–3", "Large hail bruises, cracks and strips granules", "Lowest cost, most exposed"],
+            ["Class 4 asphalt shingles", "UL 2218 Class 4", "Built to take the 2-inch test impact without cracking", "Costs more; some Texas insurers discount it"],
+            ["Standing seam metal", "UL 2218 Class 4 (many panels)", "Resists punctures; can dent", "Ask your insurer how it treats cosmetic dents"],
+            ["Concrete tile, clay tile, slate", "FM 4473 Class 4", "Rigid, so large hail can crack it", "Heavy; the structure must carry the load"],
+          ],
+        },
       },
       {
         h: "Why the rating matters more than the material name",

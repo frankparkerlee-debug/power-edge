@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { site } from "@/lib/site";
+import { Breadcrumbs, ServiceSchema } from "@/components/Schema";
 import { Container, SectionHeading } from "@/components/ui";
 import { PageHero, CtaBand, FeatureList } from "@/components/blocks";
 import {
@@ -25,6 +26,13 @@ export const metadata: Metadata = {
 export default function ExteriorPage() {
   return (
     <>
+      <ServiceSchema
+        name="Siding, fascia, gutter and fence repair"
+        serviceType="Exterior storm repair"
+        description="Siding, fascia, soffit, gutter and fence repair and replacement across North Texas, documented on the same free inspection as the roof so storm damage is not left off a claim."
+        path="/exterior"
+      />
+      <Breadcrumbs trail={[{ name: service.title, path: "/exterior" }]} />
       <PageHero
         kicker="Siding · Fascia · Gutters · Fencing"
         title="Hail doesn't stop at the roofline."
