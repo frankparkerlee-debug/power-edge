@@ -18,10 +18,24 @@
  * decision. A real homeowner trips at most one of these by accident.
  */
 
-export type SpamVerdict = { score: number; reasons: string[]; spam: boolean };
+export type LeadTier = "clean" | "suspect" | "spam";
+export type SpamVerdict = { score: number; reasons: string[]; spam: boolean; tier: LeadTier };
 
 /** At or above this, it does not reach the pipeline. */
 export const SPAM_THRESHOLD = 5;
+
+/**
+ * Three tiers, not two. Spam gets no email, no job and no nurture. Clean (a
+ * score of exactly 0) gets all three. Anything in between is "suspect": the
+ * office is emailed with the reasons so a real homeowner is never missed, but
+ * nothing automatic happens until a person has looked. In the first week of
+ * December four solicitations scored 0 to 3, became the only four jobs in the
+ * CRM and each received seven follow-up emails.
+ */
+export function leadTier(score: number): LeadTier {
+  if (score >= SPAM_THRESHOLD) return "spam";
+  return score > 0 ? "suspect" : "clean";
+}
 
 /**
  * Phrases that belong to someone pitching a business, not to someone whose
@@ -66,6 +80,34 @@ const PITCH = [
   "interested in purchasing your products",
   "requesting electricians",
   "planning a commercial project",
+  /*
+   * December 2026. "Investors" who want to back electricians (three in one
+   * week, one 845 number, one Park Avenue address, three team.*.co
+   * mailboxes), review-removal sellers, lead sellers, and RFQ bait. All of it
+   * aimed at the old electrical identity, none of it attached to a roof.
+   */
+  "family office",
+  "backing electricians",
+  "interested in backing",
+  "my partners and i",
+  "not a pitch",
+  "worth a conversation",
+  "right person to talk to",
+  "right person to speak",
+  "synergy",
+  "private group",
+  "negative reviews",
+  "1-star",
+  "one-star review",
+  "review removal",
+  "remove reviews",
+  "attached rfq",
+  "rfq",
+  "request for quotation",
+  "please include your pricing",
+  "exclusive leads",
+  "pay per lead",
+  "pay-per-lead",
   // Website sellers dressed as a question (Nov 2026).
   "new website",
   "your website",
@@ -107,7 +149,25 @@ const VENDOR_DOMAINS = [
   "thornfieldgrowth.com",
   "sitehypedesigns.com",
   "integribridge.com",
+  "businesscoachvas.com",
+  "wasdalegrowth.pro",
+  "agilitetrading.com",
+  "d-macindusttries.com",
 ];
+
+/** Area codes assigned to Texas. */
+const TEXAS_AREA_CODES = new Set([
+  "210", "214", "254", "281", "325", "346", "361", "409", "430", "432", "469", "512", "682", "713",
+  "726", "737", "806", "817", "830", "832", "903", "915", "936", "940", "945", "956", "972", "979",
+]);
+
+/**
+ * Any sign the roof is in Texas: the state, or a North Texas city, in the
+ * address or the message. Used only to excuse signals, never to add them, so
+ * a stray match ("Allen said...") can only make the filter more lenient.
+ */
+const TEXAS_PLACE =
+  /\b(tx|texas|dallas|fort worth|plano|frisco|mckinney|arlington|irving|denton|garland|richardson|carrollton|allen|grand prairie|flower mound|mansfield|rockwall|mesquite|lewisville|southlake|keller|waxahachie|weatherford|burleson|cleburne|wylie|rowlett|prosper|celina|little elm|the colony|euless|bedford|hurst|grapevine|coppell|north richland hills|haltom city|desoto|duncanville|cedar hill|lancaster|forney|terrell|greenville|midlothian|ennis|azle|aledo|granbury|decatur|sherman|denison|red oak|sachse|murphy|anna|melissa|princeton|royse city|fate|heath|kaufman|corsicana|stephenville|mineral wells)\b/i;
 
 /*
  * Words that name an agency, not a household. Checked against the sender's
@@ -219,6 +279,40 @@ export function scoreLead(lead: {
   const texan = zipLooksTexan(lead.zip || lead.address || "");
   if (texan === false) hit(3, "ZIP is outside Texas");
 
+  /*
+   * A role subdomain on a work address: team.fresnounion.co,
+   * team.mobileatelier.co, team.quailmews.co. Households do not have one.
+   */
+  if (workDomain && /^(team|sales|outreach|partners|bizdev|hello)\.[^.]+\.[a-z]+$/.test(domain)) {
+    hit(3, `role subdomain (${domain})`);
+  }
+
+  /*
+   * An out-of-state number and nothing anywhere that says Texas. Plenty of
+   * DFW homeowners keep the cell number they moved here with, which is why
+   * this is worth 2 and is excused by any Texas ZIP, "TX", or North Texas
+   * city in the address or the message.
+   */
+  const texasEvidence =
+    texan === true || TEXAS_PLACE.test(`${lead.address || ""} ${lead.zip || ""} ${message}`);
+  const areaCode = ten.length === 10 ? ten.slice(0, 3) : "";
+  if (areaCode && !TEXAS_AREA_CODES.has(areaCode) && !texasEvidence) {
+    hit(2, `out-of-state area code (${areaCode}) and no Texas location`);
+  }
+
+  /*
+   * "Belmont Street, Mesquite, Texas 75149" is a street, not a house. Bid
+   * bait names a street and a city because the sender has never been there.
+   * Worth 2: some people type a cross street and fix it on the phone.
+   */
+  const addrLine = (lead.address || "").trim();
+  if (addrLine && !/\d/.test(addrLine.split(",")[0])) hit(2, "address has no house number");
+
+  // Commercial bid bait: the vocabulary of a spoofed procurement office.
+  if (/\b(plan excerpts|existing-condition photographs|equipment curb|bid package|bid documents|scope of work is attached)\b/i.test(message)) {
+    hit(3, "commercial bid-bait phrasing");
+  }
+
   // Addressing the company as a business rather than asking about a roof.
   if (/\byour (business|company|firm)\b/i.test(message)) hit(3, "addresses us as a business");
 
@@ -242,5 +336,5 @@ export function scoreLead(lead: {
     hit(2, "no message, free mailbox, country-coded number");
   }
 
-  return { score, reasons, spam: score >= SPAM_THRESHOLD };
+  return { score, reasons, spam: score >= SPAM_THRESHOLD, tier: leadTier(score) };
 }

@@ -115,8 +115,18 @@ export async function POST(req: Request) {
    */
   const isRepApplication = /sales rep application/i.test(lead.service);
   const verdict: SpamVerdict = isRepApplication
-    ? { score: 0, reasons: [], spam: false }
+    ? { score: 0, reasons: [], spam: false, tier: "clean" }
     : scoreLead(lead);
+  /*
+   * Only a clean lead (score 0) opens a job and starts the nurture sequence.
+   * A suspect one (1 to 4) is still emailed to the office, with the reasons,
+   * and waits for a person. Four solicitations that scored under the spam
+   * line in early December became the only four jobs in the CRM and each
+   * got seven follow-up emails; nobody wants to call a family office in New
+   * York about their roof.
+   */
+  const clean = verdict.tier === "clean";
+  const suspect = verdict.tier === "suspect";
 
   // --- 0. Durable capture (Supabase), first, so no lead is lost to an email
   // hiccup. No-ops until SUPABASE_* env is set. Best-effort (never throws).
@@ -151,7 +161,7 @@ export async function POST(req: Request) {
       const addr = (lead.address || "").trim();
       const isRep = /sales rep application/i.test(lead.service || "");
       if (isRep) return; // applicants are not jobs
-      if (verdict.spam) return; // solicitation is not a roof
+      if (!clean) return; // solicitation is not a roof; a suspect waits for a person
       const existing = addr
         ? (await listJobs({ limit: 500 })).find(
             (j) => j.address.trim().toLowerCase() === addr.toLowerCase(),
@@ -203,10 +213,15 @@ export async function POST(req: Request) {
       resendKey,
       kind: "lead",
       to,
-      subject: `New lead: ${lead.name}, ${lead.service || "general"}${lead.solar === "yes" ? " \u2600\ufe0f SOLAR" : ""}`,
+      subject: `New lead: ${lead.name}, ${lead.service || "general"}${lead.solar === "yes" ? " \u2600\ufe0f SOLAR" : ""}${suspect ? " \u00b7 check first" : ""}`,
       from: `PowerEdge Site <leads@${site.domain}>`,
       html: `
             <h2>New website lead</h2>
+            ${
+              suspect
+                ? `<p style="background:#fff4e5;border-left:4px solid #e8a33d;padding:8px 12px"><strong>Check first.</strong> This tripped the filter (${escapeHtml(verdict.reasons.join("; "))}) but not hard enough to drop it. No job was opened and no follow-up emails were scheduled. If it is a homeowner, call them; booking the inspection opens the job.</p>`
+                : ""
+            }
             <p><strong>Name:</strong> ${escapeHtml(lead.name)}</p>
             <p><strong>Phone:</strong> ${escapeHtml(lead.phone)}</p>
             <p><strong>Email:</strong> ${escapeHtml(lead.email) || ", "}</p>
@@ -226,7 +241,9 @@ export async function POST(req: Request) {
     // sends. Speed-to-lead + nurture in one shot, no DB/cron. Only when they
     // gave an email. Rep applications never reach this branch (see 1a), so
     // they never get the storm-claim nurture or join the marketing audience.
-    if (lead.email) {
+    // Neither does a suspect lead: seven emails to a lead seller is seven
+    // emails too many, and a homeowner the filter grazed gets a phone call.
+    if (lead.email && clean) {
       const financing = /financ|stuck|out-of-pocket|out of pocket/i.test(
         lead.service,
       );
