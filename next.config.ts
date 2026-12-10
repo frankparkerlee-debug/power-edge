@@ -23,6 +23,9 @@ const nextConfig: NextConfig = {
       // Storm check + roof estimate merged into one binary eligibility tool.
       { source: "/storm-check", destination: "/roof-claim-check", permanent: true },
       { source: "/roof-estimate", destination: "/roof-claim-check", permanent: true },
+      // The standalone solar page went with the solar business. Google was still
+      // recrawling the 404 in December 2026; roofing is the nearest live page.
+      { source: "/solar", destination: "/roofing", permanent: true },
     ];
   },
 };
