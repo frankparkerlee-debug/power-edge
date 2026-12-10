@@ -64,40 +64,61 @@ PIECES = {
 }
 
 
-# The door hanger's back photo is composed here from the site's hail macro:
-# cropped so the two big stones sit left and right of the hang hole, toned
-# toward the ink palette, and faded into the ink at the bottom so the page
-# carries no transparency (a soft mask would break the PDF/X-3 conversion).
-# Swap PHOTO_SRC for a real job photo and re-run; keep the 1200 x 738 crop
-# shape (about 1.63 : 1) or adjust PHOTO_CROP.
-PHOTO_SRC = OUT.parent / "public" / "photos" / "hail-shingles-v3.jpg"
-PHOTO_OUT = OUT / "photos" / "back-hail.jpg"
-PHOTO_CROP = (330, 0, 1530, 738)   # left, top, right, bottom in source pixels
-PHOTO_SIZE = (1350, 830)           # 4.5 x 2.77 in at 300 ppi
-PHOTO_FADE = 0.58                  # fade to ink starts at this fraction of height
+# The door hanger's back photo is composed here from photos/source/ladder.jpg
+# (one of the generated photos from the November Instagram set): cropped,
+# flipped so the ladder climbs the right edge and the hang hole punches sky,
+# toned toward the ink palette, shaded at the top and faded into the ink at
+# the bottom so the page itself carries no transparency (a soft mask on the
+# page would break the PDF/X-3 conversion). Swap the source for a real job
+# photo and re-run; PHOTO_CROP is left, top, right, bottom in source pixels
+# and should keep the band's 1.36 : 1 shape.
+PHOTO_SRC = OUT / "photos" / "source" / "ladder.jpg"
+PHOTO_OUT = OUT / "photos" / "back.jpg"
+PHOTO_CROP = (60, 480, 1080, 1228)
+PHOTO_FLIP = True
 INK = (11, 14, 19)
+COOL = (16, 24, 38)
 
 
-def make_back_photo():
-    if PHOTO_OUT.exists() and PHOTO_OUT.stat().st_mtime >= max(PHOTO_SRC.stat().st_mtime, Path(__file__).stat().st_mtime):
-        return
-    im = Image.open(PHOTO_SRC).convert("RGB").crop(PHOTO_CROP)
-    im = ImageEnhance.Color(im).enhance(0.42)
-    im = ImageEnhance.Contrast(im).enhance(1.12)
-    im = ImageEnhance.Brightness(im).enhance(0.9)
-    im = Image.blend(im, Image.new("RGB", im.size, (16, 24, 38)), 0.12)
-    im = im.resize(PHOTO_SIZE, Image.LANCZOS)
-    w, h = im.size
-    mask = Image.new("L", (1, h))
-    start = int(h * PHOTO_FADE)
+def _vmask(w, h, f):
+    """A vertical 'L' mask: f(u) in 0..1 for u = y / h, top to bottom."""
+    m = Image.new("L", (1, h))
     for y in range(h):
-        t = 0.0 if y < start else (y - start) / (h - 1 - start)
-        t = t * t * (3 - 2 * t)  # smoothstep
-        mask.putpixel((0, y), int(255 * t))
-    mask = mask.resize((w, h))
-    out = Image.composite(Image.new("RGB", im.size, INK), im, mask)
-    PHOTO_OUT.parent.mkdir(exist_ok=True)
-    out.save(PHOTO_OUT, quality=93, optimize=True, dpi=(300, 300))
+        m.putpixel((0, y), int(255 * min(1.0, max(0.0, f(y / (h - 1))))))
+    return m.resize((w, h))
+
+
+def _smooth(t):
+    t = min(1.0, max(0.0, t))
+    return t * t * (3 - 2 * t)
+
+
+def compose_photo(src, crop, out, flip=False, fade=0.6, color=0.3, contrast=1.28,
+                  brightness=0.72, cool=0.18, top=(0.72, 0.5)):
+    """Crop, tone and fade a photo into the ink so it can bleed off the top of
+    the back. fade: fraction of the height where the fade to ink begins.
+    top: (amount, extent) of the shade that darkens the top edge."""
+    im = Image.open(src).convert("RGB").crop(crop)
+    if flip:
+        im = im.transpose(Image.FLIP_LEFT_RIGHT)
+    im = ImageEnhance.Color(im).enhance(color)
+    im = ImageEnhance.Contrast(im).enhance(contrast)
+    im = ImageEnhance.Brightness(im).enhance(brightness)
+    im = Image.blend(im, Image.new("RGB", im.size, COOL), cool)
+    w, h = im.size
+    ink = Image.new("RGB", im.size, INK)
+    amount, extent = top
+    im = Image.composite(ink, im, _vmask(w, h, lambda u: amount * (1 - _smooth(u / extent))))
+    im = Image.composite(ink, im, _vmask(w, h, lambda u: _smooth((u - fade) / (1 - fade))))
+    out.parent.mkdir(exist_ok=True)
+    im.save(out, quality=93, optimize=True, dpi=(round(w / 4.5),) * 2)
+    return im
+
+
+def make_back_photo(force=False):
+    if not force and PHOTO_OUT.exists() and PHOTO_OUT.stat().st_mtime >= max(PHOTO_SRC.stat().st_mtime, Path(__file__).stat().st_mtime):
+        return
+    compose_photo(PHOTO_SRC, PHOTO_CROP, PHOTO_OUT, flip=PHOTO_FLIP)
     print(f"composed {PHOTO_OUT.name} from {PHOTO_SRC.name}")
 
 

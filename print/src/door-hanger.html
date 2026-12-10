@@ -14,7 +14,7 @@
  *
  * One statement, big, on the dark half. The paper half says what the visit
  * is, holds the rep's pen (when we stopped by, the storm) and the next step
- * (scan or call). Back: the hail photo bleeding off the top and fading into
+ * (scan or call). Back: the ladder photo bleeding off the top and fading into
  * the ink (composed in build.py, no transparency on the page), one display
  * line over the fade, three short steps, three proofs, the number, the code.
  *
@@ -77,11 +77,11 @@
 
 /* ---------------- Back ---------------- */
 .back { background: var(--ink); color: var(--white); }
-.back .photo { position: absolute; left: 0; right: 0; top: 0; height: 2.77in; }
+.back .photo { position: absolute; left: 0; right: 0; top: 0; height: 3.3in; }
 .back .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.back .lead { position: absolute; left: .4in; right: .3in; top: 2.02in; font-size: 32pt; color: var(--white); }
+.back .lead { position: absolute; left: .4in; right: .3in; top: 2.55in; font-size: 32pt; color: var(--white); }
 .back .lead em { font-style: normal; color: var(--lime); }
-.back .body { position: absolute; left: .42in; right: .42in; top: 3.3in; bottom: .42in; display: flex; flex-direction: column; }
+.back .body { position: absolute; left: .42in; right: .42in; top: 3.85in; bottom: .42in; display: flex; flex-direction: column; }
 
 .back .steps { list-style: none; counter-reset: n; border-top: 2.2pt solid var(--lime); }
 .back .steps li { counter-increment: n; display: grid; grid-template-columns: .42in 1fr; padding: .22in 0; border-top: .6pt solid var(--hair); font-size: 14.5pt; line-height: 1.22; color: var(--white); font-family: "Archivo", "Helvetica Neue", Arial, sans-serif; font-weight: 600; letter-spacing: -0.015em; }
@@ -138,9 +138,9 @@
 .small .tel small { font-size: 7.4pt; }
 .small .tel b { font-size: 18pt; }
 .small .front .fine { margin-top: .1in; font-size: 6pt; }
-.small .back .photo { height: 2.31in; }
-.small .back .lead { left: .34in; right: .25in; top: 1.68in; font-size: 24pt; }
-.small .back .body { left: .36in; right: .36in; top: 2.72in; bottom: .36in; }
+.small .back .photo { height: 2.65in; }
+.small .back .lead { left: .34in; right: .25in; top: 2.05in; font-size: 24pt; }
+.small .back .body { left: .36in; right: .36in; top: 3.1in; bottom: .36in; }
 .small .back .steps li { padding: .13in 0; font-size: 11.5pt; grid-template-columns: .34in 1fr; }
 .small .back .steps li::before { font-size: 6.2pt; padding-top: 3.5pt; }
 .small .back .steps li em { font-size: 8.8pt; margin-top: .04in; }
@@ -200,7 +200,7 @@
 
 <section class="page back">
   <div class="trim"></div><div class="safe"></div><div class="die"></div>
-  <div class="photo"><img src="../photos/back-hail.jpg" alt=""></div>
+  <div class="photo"><img src="../photos/back.jpg" alt=""></div>
   <h2 class="lead display">What happens<br><em>next.</em></h2>
   <div class="body">
     <ol class="steps">
