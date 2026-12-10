@@ -14,8 +14,9 @@
  *
  * One statement, big, on the dark half. The paper half says what the visit
  * is, holds the rep's pen (when we stopped by, the storm) and the next step
- * (scan or call). Back: the finished-roof photo from /free-inspection, three
- * short lines, three proofs, the number and the code.
+ * (scan or call). Back: the hail photo bleeding off the top and fading into
+ * the ink (composed in build.py, no transparency on the page), one display
+ * line over the fade, three short steps, three proofs, the number, the code.
  *
  * Nothing on either side promises a written verdict on the roof. The
  * guarantee is on our work; the roof's condition is said out loud, not signed.
@@ -76,37 +77,38 @@
 
 /* ---------------- Back ---------------- */
 .back { background: var(--ink); color: var(--white); }
-.back .photo { position: absolute; left: 0; right: 0; top: 1.95in; height: 2.55in; overflow: hidden; }
-.back .photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; display: block; }
-.back .body { position: absolute; left: .42in; right: .42in; top: 4.75in; bottom: .42in; display: flex; flex-direction: column; }
-.back .head { display: flex; justify-content: space-between; align-items: center; }
-.back .head img { width: 1.02in; display: block; }
-.back .head .tag { font-size: 6.8pt; color: var(--mist); }
-.back .label { margin-top: .3in; font-size: 7pt; font-weight: 600; color: var(--dim); }
+.back .photo { position: absolute; left: 0; right: 0; top: 0; height: 2.77in; }
+.back .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.back .lead { position: absolute; left: .4in; right: .3in; top: 2.02in; font-size: 32pt; color: var(--white); }
+.back .lead em { font-style: normal; color: var(--lime); }
+.back .body { position: absolute; left: .42in; right: .42in; top: 3.3in; bottom: .42in; display: flex; flex-direction: column; }
 
-.back .steps { list-style: none; margin-top: .1in; counter-reset: n; }
-.back .steps li { counter-increment: n; display: grid; grid-template-columns: .4in 1fr; padding: .13in 0; border-top: .6pt solid var(--hair); font-size: 13.5pt; line-height: 1.22; color: var(--white); font-family: "Archivo", "Helvetica Neue", Arial, sans-serif; font-weight: 600; letter-spacing: -0.015em; }
+.back .steps { list-style: none; counter-reset: n; border-top: 2.2pt solid var(--lime); }
+.back .steps li { counter-increment: n; display: grid; grid-template-columns: .42in 1fr; padding: .22in 0; border-top: .6pt solid var(--hair); font-size: 14.5pt; line-height: 1.22; color: var(--white); font-family: "Archivo", "Helvetica Neue", Arial, sans-serif; font-weight: 600; letter-spacing: -0.015em; }
+.back .steps li:first-child { border-top: 0; }
 .back .steps li:last-child { border-bottom: .6pt solid var(--hair); }
-.back .steps li::before { content: "0" counter(n); font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 7pt; letter-spacing: .04em; font-weight: 400; color: var(--dim); padding-top: 4pt; }
-.back .steps li em { font-style: normal; color: var(--mist); font-family: "Inter", sans-serif; font-weight: 400; letter-spacing: 0; font-size: 10.5pt; display: block; margin-top: .05in; line-height: 1.35; }
+.back .steps li::before { content: "0" counter(n); font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 7.5pt; letter-spacing: .04em; font-weight: 400; color: var(--lime); padding-top: 4.5pt; }
+.back .steps li em { font-style: normal; color: var(--mist); font-family: "Inter", sans-serif; font-weight: 400; letter-spacing: 0; font-size: 11pt; display: block; margin-top: .06in; line-height: 1.35; }
 
-.back .proof { margin-top: .3in; display: grid; grid-template-columns: 1.3fr 1.2fr 1fr; }
+.back .proof { margin-top: auto; display: grid; grid-template-columns: 1.3fr 1.2fr 1fr; }
 .back .proof div { padding: 0 .12in 0 0; }
 .back .proof div + div { border-left: .6pt solid var(--hair); padding-left: .14in; }
-.back .proof small { display: block; font-size: 6.4pt; color: var(--dim); }
-.back .proof b { display: block; margin-top: .07in; font-family: "Archivo", sans-serif; font-size: 16pt; font-weight: 600; letter-spacing: -0.01em; line-height: 1; color: var(--white); }
-.back .proof span { display: block; margin-top: .06in; font-size: 7.8pt; color: var(--mist); }
+.back .proof small { display: block; font-size: 6.6pt; color: var(--dim); }
+.back .proof b { display: block; margin-top: .07in; font-family: "Archivo", sans-serif; font-size: 17pt; font-weight: 600; letter-spacing: -0.01em; line-height: 1; color: var(--white); }
+.back .proof span { display: block; margin-top: .06in; font-size: 8pt; color: var(--mist); }
 
-.back .call { margin-top: .3in; }
-.back .call small { display: block; font-size: 9pt; color: var(--dim); }
-.back .call .num { margin-top: .03in; font-family: "Archivo", sans-serif; font-size: 32pt; font-weight: 600; letter-spacing: -0.015em; color: var(--lime); line-height: 1; }
-.back .online { margin-top: .16in; display: flex; align-items: center; gap: .18in; }
-.back .online .qr { background: var(--white); padding: .04in; }
-.back .online .qr img { width: .96in; height: .96in; display: block; }
-.back .online b { display: block; font-size: 11.5pt; font-weight: 600; line-height: 1.2; }
-.back .online span { display: block; margin-top: .04in; font-size: 9pt; color: var(--mist); }
-.back .fine { margin-top: auto; padding-top: .2in; font-size: 7pt; color: var(--dim); display: flex; justify-content: space-between; }
-.back .fine + .fine { margin-top: .05in; padding-top: 0; }
+.back .call { margin-top: auto; }
+.back .call small { display: block; font-size: 9.5pt; color: var(--dim); }
+.back .call .num { margin-top: .03in; font-family: "Archivo", sans-serif; font-size: 35pt; font-weight: 600; letter-spacing: -0.015em; color: var(--lime); line-height: 1; }
+.back .online { margin-top: .2in; display: flex; align-items: center; gap: .2in; }
+.back .online .qr { background: var(--white); padding: .05in; }
+.back .online .qr img { width: 1.12in; height: 1.12in; display: block; }
+.back .online b { display: block; font-size: 12.5pt; font-weight: 600; line-height: 1.2; }
+.back .online span { display: block; margin-top: .05in; font-size: 9.5pt; color: var(--mist); }
+
+.back .foot { margin-top: auto; display: flex; align-items: flex-end; justify-content: space-between; gap: .2in; }
+.back .foot img { width: .98in; display: block; margin-bottom: .02in; }
+.back .foot .fine { font-size: 7pt; line-height: 1.5; color: var(--dim); text-align: right; white-space: nowrap; }
 
 /* ---------------- 3.5 x 8.5 in variant (html class "small") ---------------- */
 .small .page { width: 3.75in; height: 8.75in; }
@@ -136,30 +138,25 @@
 .small .tel small { font-size: 7.4pt; }
 .small .tel b { font-size: 18pt; }
 .small .front .fine { margin-top: .1in; font-size: 6pt; }
-.small .back .photo { height: 1.75in; }
-.small .back .body { left: .36in; right: .36in; top: 3.88in; bottom: .36in; }
-.small .back .head img { width: .86in; }
-.small .back .head .tag { font-size: 6pt; }
-.small .back .label { margin-top: .15in; font-size: 6pt; }
-.small .back .steps { margin-top: .06in; }
-.small .back .steps li { padding: .08in 0; font-size: 10.5pt; grid-template-columns: .32in 1fr; }
-.small .back .steps li::before { font-size: 6pt; padding-top: 3pt; }
-.small .back .steps li em { font-size: 8.4pt; margin-top: .03in; }
-.small .back .proof { margin-top: .17in; }
+.small .back .photo { height: 2.31in; }
+.small .back .lead { left: .34in; right: .25in; top: 1.68in; font-size: 24pt; }
+.small .back .body { left: .36in; right: .36in; top: 2.72in; bottom: .36in; }
+.small .back .steps li { padding: .13in 0; font-size: 11.5pt; grid-template-columns: .34in 1fr; }
+.small .back .steps li::before { font-size: 6.2pt; padding-top: 3.5pt; }
+.small .back .steps li em { font-size: 8.8pt; margin-top: .04in; }
 .small .back .proof div { padding-right: .08in; }
 .small .back .proof div + div { padding-left: .1in; }
-.small .back .proof small { font-size: 5.4pt; }
-.small .back .proof b { font-size: 12pt; margin-top: .05in; }
-.small .back .proof span { font-size: 6.4pt; margin-top: .04in; }
-.small .back .call { margin-top: .17in; }
-.small .back .call small { font-size: 7.4pt; }
-.small .back .call .num { font-size: 23pt; }
-.small .back .online { margin-top: .09in; gap: .12in; }
-.small .back .online .qr img { width: .72in; height: .72in; }
-.small .back .online b { font-size: 9pt; }
-.small .back .online span { font-size: 7.2pt; }
-.small .back .fine { padding-top: .1in; font-size: 5.8pt; }
-.small .back .fine + .fine { padding-top: 0; }
+.small .back .proof small { font-size: 5.6pt; }
+.small .back .proof b { font-size: 13pt; margin-top: .05in; }
+.small .back .proof span { font-size: 6.6pt; margin-top: .04in; }
+.small .back .call small { font-size: 7.6pt; }
+.small .back .call .num { font-size: 27pt; }
+.small .back .online { margin-top: .14in; gap: .14in; }
+.small .back .online .qr img { width: .9in; height: .9in; }
+.small .back .online b { font-size: 10pt; }
+.small .back .online span { font-size: 7.6pt; }
+.small .back .foot img { width: .82in; }
+.small .back .foot .fine { font-size: 5.8pt; }
 </style>
 </head>
 <body>
@@ -203,13 +200,9 @@
 
 <section class="page back">
   <div class="trim"></div><div class="safe"></div><div class="die"></div>
-  <div class="photo"><img src="../../public/photos/new-roof.jpg" alt=""></div>
+  <div class="photo"><img src="../photos/back-hail.jpg" alt=""></div>
+  <h2 class="lead display">What happens<br><em>next.</em></h2>
   <div class="body">
-    <div class="head">
-      <img src="../logos/lockup-on-dark-flat.png" alt="PowerEdge">
-      <div class="tag mono">Roofing &amp; home repair</div>
-    </div>
-    <div class="label mono">How it works</div>
     <ol class="steps">
       <li><span>We inspect the whole roof, free.</span></li>
       <li><span>If there&rsquo;s damage, you file the claim. <em>We document it and meet your adjuster.</em></span></li>
@@ -230,8 +223,11 @@
         <div><b>Or scan to book online.</b><span>poweredgetx.com/free-inspection</span></div>
       </div>
     </div>
-    <div class="fine"><span>Power Edge, LLC &middot; PO Box 600715, Dallas, TX 75206</span><span>poweredgetx.com</span></div>
-    <div class="fine"><span>contact@poweredgetx.com</span><span>North Texas</span></div>
+
+    <div class="foot">
+      <img src="../logos/lockup-on-dark-flat.png" alt="PowerEdge">
+      <div class="fine">Roofing &amp; home repair &middot; North Texas<br>Power Edge, LLC &middot; PO Box 600715, Dallas, TX 75206<br>contact@poweredgetx.com &middot; poweredgetx.com</div>
+    </div>
   </div>
 </section>
 

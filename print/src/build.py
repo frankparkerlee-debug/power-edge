@@ -30,7 +30,7 @@ from pathlib import Path
 
 import qrcode
 import qrcode.image.svg
-from PIL import Image
+from PIL import Image, ImageEnhance
 
 SRC = Path(__file__).resolve().parent
 OUT = SRC.parent
@@ -62,6 +62,43 @@ PIECES = {
     "yard-sign-24x18": (24.25, 18.25, ["front"], 1),
     "banner-72x36": (72.25, 36.25, ["front"], 0.4),
 }
+
+
+# The door hanger's back photo is composed here from the site's hail macro:
+# cropped so the two big stones sit left and right of the hang hole, toned
+# toward the ink palette, and faded into the ink at the bottom so the page
+# carries no transparency (a soft mask would break the PDF/X-3 conversion).
+# Swap PHOTO_SRC for a real job photo and re-run; keep the 1200 x 738 crop
+# shape (about 1.63 : 1) or adjust PHOTO_CROP.
+PHOTO_SRC = OUT.parent / "public" / "photos" / "hail-shingles-v3.jpg"
+PHOTO_OUT = OUT / "photos" / "back-hail.jpg"
+PHOTO_CROP = (330, 0, 1530, 738)   # left, top, right, bottom in source pixels
+PHOTO_SIZE = (1350, 830)           # 4.5 x 2.77 in at 300 ppi
+PHOTO_FADE = 0.58                  # fade to ink starts at this fraction of height
+INK = (11, 14, 19)
+
+
+def make_back_photo():
+    if PHOTO_OUT.exists() and PHOTO_OUT.stat().st_mtime >= max(PHOTO_SRC.stat().st_mtime, Path(__file__).stat().st_mtime):
+        return
+    im = Image.open(PHOTO_SRC).convert("RGB").crop(PHOTO_CROP)
+    im = ImageEnhance.Color(im).enhance(0.42)
+    im = ImageEnhance.Contrast(im).enhance(1.12)
+    im = ImageEnhance.Brightness(im).enhance(0.9)
+    im = Image.blend(im, Image.new("RGB", im.size, (16, 24, 38)), 0.12)
+    im = im.resize(PHOTO_SIZE, Image.LANCZOS)
+    w, h = im.size
+    mask = Image.new("L", (1, h))
+    start = int(h * PHOTO_FADE)
+    for y in range(h):
+        t = 0.0 if y < start else (y - start) / (h - 1 - start)
+        t = t * t * (3 - 2 * t)  # smoothstep
+        mask.putpixel((0, y), int(255 * t))
+    mask = mask.resize((w, h))
+    out = Image.composite(Image.new("RGB", im.size, INK), im, mask)
+    PHOTO_OUT.parent.mkdir(exist_ok=True)
+    out.save(PHOTO_OUT, quality=93, optimize=True, dpi=(300, 300))
+    print(f"composed {PHOTO_OUT.name} from {PHOTO_SRC.name}")
 
 
 def make_qrs():
@@ -175,6 +212,7 @@ def build(name):
 
 if __name__ == "__main__":
     make_qrs()
+    make_back_photo()
     make_fonts_css()
     for n in (sys.argv[1:] or PIECES):
         if n in PIECES and source_of(n).exists():
