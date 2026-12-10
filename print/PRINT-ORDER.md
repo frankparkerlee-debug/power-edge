@@ -16,7 +16,7 @@ Door hangers come in two standard sizes and the art is built at both: **4.25 x 1
 
 The print PDFs are **PDF/X-3:2002**: colors converted to CMYK (SWOP output intent), text converted to outlines, the logo flattened at 1200 ppi, trim box and bleed box set, no crop marks, no die line. The lime and green are outside the CMYK gamut and print duller than the screen preview; that is expected and the same at every vendor. Fonts are not an issue because there are none left in the file. If a vendor's preflight wants a plain PDF or RGB, the same file still works.
 
-The door hanger (December 2026 version) carries no photo: the back is type only, like the appointment card and the yard sign. The rep fills in the storm date, reported hail size, their name and the visit on the front, so keep the stock writable.
+The door hanger's back carries the finished-roof image from the free-inspection page (`public/photos/new-roof.jpg`, 341 ppi at 4.25 in, 410 ppi at 3.5 in). It is the site's generated atmospheric image, not a job photo, and it is a **placeholder**: swap in a real PowerEdge job photo (same 3:2 crop, 1,400 px wide or more, in `src/door-hanger.html`) before a large run. The front has no photo on purpose: the rep writes the storm date, the reported hail size, their name and the visit on it, so keep the stock uncoated.
 
 QR codes: the door hanger goes to poweredgetx.com/free-inspection (books the inspection directly) tagged utm_source=doorhanger, utm_medium=qr, utm_campaign=hanger, which the booking widget records with the appointment. The yard sign and banner go to poweredgetx.com/roof-claim-check, each tagged with its own source, so scans show up separately in analytics. The URLs live at the top of `src/build.py`.
 
