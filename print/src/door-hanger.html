@@ -9,16 +9,15 @@
 /*
  * Door hanger, December 2026. Trim 4.25 x 11 in, 0.125 in bleed on every side,
  * so each page is 4.5 x 11.25 in. Die cut: 1.25 in hole centered 1 in below
- * the top trim. Safe area 0.25 in inside trim.
+ * the top trim. Safe area 0.25 in inside trim. build.py also renders this
+ * file at 3.5 x 8.5 in (html class "small", see the overrides at the end).
  *
- * Front is paper: the rep writes the storm date, hail size, their name and
- * when they stopped by. Two white panels on it, and only two: the record
- * (what was written down) and the scan (what to do next). Back is ink, no
- * photo: the tagline, three steps, three proofs, the number.
+ * One statement, big, on the dark half. The paper half is for the rep's pen
+ * (when we stopped by, the storm) and for the next step (scan or call).
+ * Back: four short lines, three proofs, the number. Nothing else.
  *
  * The QR books the inspection at poweredgetx.com/free-inspection, tagged
- * utm_source=doorhanger (see build.py). Level H, own quiet zone. Keep the
- * code at least 0.8 in square: front 1.23 in, back 0.96 in.
+ * utm_source=doorhanger (see build.py). Level H, own quiet zone.
  *
  * Uncoated or matte stock. A ballpoint skips on gloss.
  */
@@ -28,78 +27,123 @@
 .safe { left: .375in; top: .375in; width: 3.75in; height: 10.5in; }
 .die  { left: 1.625in; top: .5in; width: 1.25in; height: 1.25in; }
 
-:root { --paper: #f4f4f1; --gray: #8b929c; --rule: #d3d7db; --mist: #ced5dd; --ink-gray: #6f7782; --hair: #262c35; }
-.head { font-family: "Archivo", "Helvetica Neue", Arial, sans-serif; font-weight: 600; letter-spacing: -0.022em; line-height: 1.06; }
-.cap { font-size: 6.4pt; font-weight: 600; }
+:root { --paper: #f4f4f1; --gray: #8b929c; --rule: #cfd3d8; --mist: #ced5dd; --ink-gray: #6f7782; --hair: #262c35; }
+.lede { font-family: "Archivo", "Helvetica Neue", Arial, sans-serif; font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; }
+.cap { font-size: 7pt; font-weight: 600; }
 .panel { background: var(--white); border: .6pt solid var(--line); }
 
 /* ---------------- Front ---------------- */
 .front { background: var(--paper); color: var(--ink); }
-.front .band { position: absolute; left: 0; right: 0; top: 0; height: 2.3in; background: var(--ink); }
-.front .band .logo { position: absolute; left: .42in; top: 1.7in; width: 1.34in; }
-.front .band .tag { position: absolute; right: .42in; top: 1.9in; font-size: 6.4pt; color: var(--muted-dark); }
+.front .band { position: absolute; left: 0; right: 0; top: 0; height: 5.15in; background: var(--ink); }
+.front .band .logo { position: absolute; left: .42in; top: 1.95in; width: 1.16in; }
+.front .band .tag { position: absolute; right: .42in; top: 2.13in; font-size: 6.8pt; color: var(--muted-dark); }
+.front .band h1 { position: absolute; left: .4in; right: .3in; top: 2.62in; font-size: 50pt; color: var(--white); }
+.front .band h1 em { font-style: normal; color: var(--lime); }
 .front .band .bolt { position: absolute; left: .375in; right: .375in; bottom: 0; height: 2.2pt; background: var(--lime); }
-.front .body { position: absolute; left: .42in; right: .42in; top: 2.62in; bottom: .42in; display: flex; flex-direction: column; }
+.front .body { position: absolute; left: .42in; right: .42in; top: 5.43in; bottom: .42in; display: flex; flex-direction: column; }
 
-.front h1 { font-size: 25.5pt; }
-.front h1 .lead { color: var(--gray); display: block; }
-
-.record { margin-top: .3in; padding: .15in .16in .17in; }
+.record { padding: .14in .16in .16in; }
 .record .cap { color: var(--muted); display: flex; align-items: center; gap: .1in; }
 .record .cap::after { content: ""; flex: 1; height: 0; border-top: .6pt solid var(--line); }
-.record .row { display: flex; gap: .18in; margin-top: .16in; }
-.record .cap + .row { margin-top: .08in; }
+.record .row { display: flex; gap: .2in; margin-top: .14in; }
+.record .cap + .row { margin-top: .04in; }
 .record .field { flex: 1; display: flex; flex-direction: column; }
-.record .field i { height: .4in; border-bottom: .75pt solid #aab0b8; }
-.record .field span { margin-top: .045in; font-size: 7pt; color: var(--muted); }
-.record .field.short { flex: 0 0 1.2in; }
-.record .src { margin-top: .15in; font-size: 5.8pt; color: var(--muted); }
+.record .field i { height: .38in; border-bottom: .75pt solid #aab0b8; }
+.record .field span { margin-top: .05in; font-size: 8.4pt; color: var(--muted); }
+.record .field.short { flex: 0 0 1.15in; }
+.record .field.mid { flex: 0 0 1.5in; }
+.record .src { margin-top: .14in; font-size: 6pt; color: var(--muted); }
 
-.proofs { list-style: none; margin-top: .26in; }
-.proofs li { display: grid; grid-template-columns: .22in 1fr; padding: .105in 0; border-top: .6pt solid var(--rule); font-size: 8.6pt; line-height: 1.4; color: #2a2f37; }
-.proofs li:last-child { border-bottom: .6pt solid var(--rule); }
-.proofs li::before { content: ""; width: 4.5pt; height: 4.5pt; background: var(--deep); margin-top: 3.8pt; }
-.proofs li b { color: var(--ink); font-weight: 600; }
+.promise { margin-top: .32in; font-size: 17pt; }
+.promise em { font-style: normal; color: var(--muted); }
 
-.act { margin-top: auto; display: flex; gap: .14in; align-items: center; padding: .1in .14in .1in .1in; }
-.act .qr img { width: 1.42in; height: 1.42in; display: block; }
+.act { margin-top: auto; display: flex; gap: .16in; align-items: center; padding: .08in .14in .08in .08in; }
+.act .qr img { width: 1.46in; height: 1.46in; display: block; }
 .act .how { flex: 1; }
 .act .scan { color: var(--deep); }
-.act .how b { display: block; margin-top: .06in; font-size: 10pt; font-weight: 600; line-height: 1.25; }
-.act .how span { display: block; margin-top: .04in; font-size: 7.6pt; color: var(--muted); }
-.act .tel { margin-top: .15in; font-family: "Archivo", sans-serif; font-size: 17pt; font-weight: 600; letter-spacing: -0.01em; line-height: 1; color: var(--ink); }
-.act .tel small { display: block; font-family: "Inter", sans-serif; font-size: 7.2pt; font-weight: 400; letter-spacing: 0; color: var(--muted); margin-bottom: .04in; }
-.front .fine { margin-top: .15in; font-size: 6.6pt; color: var(--muted); display: flex; justify-content: space-between; }
+.act .how b { display: block; margin-top: .07in; font-size: 12pt; font-weight: 600; line-height: 1.22; }
+.act .how span { display: block; margin-top: .06in; font-size: 9pt; line-height: 1.3; color: var(--muted); }
+.tel { margin-top: .16in; display: flex; align-items: baseline; gap: .16in; }
+.tel small { font-size: 9pt; color: var(--muted); }
+.tel b { font-family: "Archivo", sans-serif; font-size: 23pt; font-weight: 600; letter-spacing: -0.01em; line-height: 1; color: var(--ink); }
+.front .fine { margin-top: .16in; font-size: 7.2pt; color: var(--muted); display: flex; justify-content: space-between; }
 
 /* ---------------- Back ---------------- */
 .back { background: var(--ink); color: var(--white); }
 .back .body { position: absolute; left: .42in; right: .42in; top: 2.02in; bottom: .42in; display: flex; flex-direction: column; }
 .back .bar { width: .5in; height: 2.2pt; background: var(--lime); }
-.back h2 { margin-top: .26in; font-size: 25pt; }
-.back h2 .lead { color: var(--ink-gray); display: block; }
-.back .sub { margin-top: .16in; margin-bottom: .3in; font-size: 9pt; line-height: 1.45; color: var(--mist); max-width: 3.1in; }
+.back .label { margin-top: .22in; font-size: 7pt; font-weight: 600; color: var(--muted-dark); }
 
-.back .steps { list-style: none; margin-top: auto; counter-reset: n; }
-.back .steps li { counter-increment: n; display: grid; grid-template-columns: .34in 1fr; padding: .145in 0; border-top: .6pt solid var(--hair); font-size: 8.8pt; line-height: 1.42; color: var(--mist); }
+.back .steps { list-style: none; margin-top: .22in; counter-reset: n; }
+.back .steps li { counter-increment: n; display: grid; grid-template-columns: .4in 1fr; padding: .17in 0; border-top: .6pt solid var(--hair); font-size: 13.5pt; line-height: 1.25; color: var(--white); font-family: "Archivo", "Helvetica Neue", Arial, sans-serif; font-weight: 600; letter-spacing: -0.015em; }
 .back .steps li:last-child { border-bottom: .6pt solid var(--hair); }
-.back .steps li::before { content: "0" counter(n); font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 6.6pt; letter-spacing: .04em; color: var(--ink-gray); padding-top: 2pt; }
-.back .steps b { color: var(--white); font-weight: 600; }
-.back .note { margin-top: .24in; font-size: 7.6pt; line-height: 1.45; color: var(--ink-gray); max-width: 3.2in; }
+.back .steps li::before { content: "0" counter(n); font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 7pt; letter-spacing: .04em; font-weight: 400; color: var(--ink-gray); padding-top: 4pt; }
+.back .steps li em { font-style: normal; color: var(--mist); font-family: "Inter", sans-serif; font-weight: 400; letter-spacing: 0; font-size: 10.5pt; display: block; margin-top: .05in; line-height: 1.35; }
 
-.back .proof { margin-top: auto; display: grid; grid-template-columns: 1.3fr 1.45fr 1fr; border-top: .6pt solid var(--hair); border-bottom: .6pt solid var(--hair); }
-.back .proof div { padding: .14in .12in .15in 0; }
+.back .proof { margin-top: auto; display: grid; grid-template-columns: 1.3fr 1.2fr 1fr; border-top: .6pt solid var(--hair); border-bottom: .6pt solid var(--hair); }
+.back .proof div { padding: .15in .12in .16in 0; }
 .back .proof div + div { border-left: .6pt solid var(--hair); padding-left: .14in; }
-.back .proof small { display: block; font-size: 5.8pt; color: var(--ink-gray); }
-.back .proof b { display: block; margin-top: .07in; font-family: "Archivo", sans-serif; font-size: 13pt; font-weight: 600; letter-spacing: -0.01em; line-height: 1; color: var(--white); }
-.back .proof span { display: block; margin-top: .055in; font-size: 6.8pt; color: var(--mist); }
+.back .proof small { display: block; font-size: 6.4pt; color: var(--ink-gray); }
+.back .proof b { display: block; margin-top: .08in; font-family: "Archivo", sans-serif; font-size: 15pt; font-weight: 600; letter-spacing: -0.01em; line-height: 1; color: var(--white); }
+.back .proof span { display: block; margin-top: .06in; font-size: 7.6pt; color: var(--mist); }
 
-.back .call { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: .16in; }
-.back .call small { display: block; font-size: 7.6pt; color: var(--ink-gray); }
-.back .call .tel { margin-top: .04in; font-family: "Archivo", sans-serif; font-size: 24pt; font-weight: 600; letter-spacing: -0.015em; color: var(--lime); line-height: 1; }
-.back .call .qr { background: var(--white); padding: .04in; }
-.back .call .qr img { width: 1.1in; height: 1.1in; display: block; }
-.back .fine { margin-top: .16in; font-size: 6.6pt; color: var(--ink-gray); display: flex; justify-content: space-between; }
-.back .fine + .fine { margin-top: .045in; }
+.back .call { margin-top: auto; }
+.back .call small { display: block; font-size: 9pt; color: var(--ink-gray); }
+.back .call .num { margin-top: .04in; font-family: "Archivo", sans-serif; font-size: 33pt; font-weight: 600; letter-spacing: -0.015em; color: var(--lime); line-height: 1; }
+.back .online { margin-top: .22in; display: flex; align-items: center; gap: .18in; }
+.back .online .qr { background: var(--white); padding: .04in; }
+.back .online .qr img { width: 1.08in; height: 1.08in; display: block; }
+.back .online b { display: block; font-size: 12pt; font-weight: 600; line-height: 1.2; }
+.back .online span { display: block; margin-top: .05in; font-size: 9pt; color: var(--mist); }
+.back .fine { margin-top: .18in; font-size: 7pt; color: var(--ink-gray); display: flex; justify-content: space-between; }
+.back .fine + .fine { margin-top: .05in; }
+
+/* ---------------- 3.5 x 8.5 in variant (html class "small") ---------------- */
+.small .page { width: 3.75in; height: 8.75in; }
+.small .trim { width: 3.5in; height: 8.5in; }
+.small .safe { width: 3in; height: 8in; }
+.small .die  { left: 1.25in; }
+.small .front .band { height: 4.22in; }
+.small .front .band .logo { left: .36in; top: 1.95in; width: .98in; }
+.small .front .band .tag { right: .36in; top: 2.1in; font-size: 6pt; }
+.small .front .band h1 { left: .34in; right: .25in; top: 2.4in; font-size: 34pt; }
+.small .front .band .bolt { left: .3in; right: .3in; }
+.small .front .body { left: .36in; right: .36in; top: 4.46in; bottom: .36in; }
+.small .record { padding: .1in .12in .12in; }
+.small .record .field i { height: .3in; }
+.small .record .field span { font-size: 7pt; margin-top: .035in; }
+.small .record .field.short { flex: 0 0 .9in; }
+.small .record .field.mid { flex: 0 0 1.2in; }
+.small .record .row { margin-top: .1in; gap: .16in; }
+.small .record .src { margin-top: .1in; font-size: 5.4pt; }
+.small .promise { margin-top: .16in; font-size: 13pt; }
+.small .act { gap: .12in; padding: .06in .1in .06in .06in; }
+.small .act .qr img { width: 1.08in; height: 1.08in; }
+.small .act .how b { font-size: 9.6pt; margin-top: .05in; }
+.small .act .how span { font-size: 7.4pt; margin-top: .04in; }
+.small .cap { font-size: 6pt; }
+.small .tel { margin-top: .1in; }
+.small .tel small { font-size: 7.4pt; }
+.small .tel b { font-size: 18pt; }
+.small .front .fine { margin-top: .1in; font-size: 6pt; }
+.small .back .body { left: .36in; right: .36in; top: 1.96in; bottom: .36in; }
+.small .back .label { margin-top: .16in; font-size: 6pt; }
+.small .back .steps { margin-top: .14in; }
+.small .back .steps li { padding: .11in 0; font-size: 10.5pt; grid-template-columns: .32in 1fr; }
+.small .back .steps li::before { font-size: 6pt; padding-top: 3pt; }
+.small .back .steps li em { font-size: 8.4pt; margin-top: .03in; }
+.small .back .proof div { padding: .1in .08in .11in 0; }
+.small .back .proof div + div { padding-left: .1in; }
+.small .back .proof small { font-size: 5.4pt; }
+.small .back .proof b { font-size: 11.5pt; margin-top: .06in; }
+.small .back .proof span { font-size: 6.4pt; margin-top: .04in; }
+.small .back .call small { font-size: 7.4pt; }
+.small .back .call .num { font-size: 26pt; }
+.small .back .online { margin-top: .14in; gap: .14in; }
+.small .back .online .qr img { width: .96in; height: .96in; }
+.small .back .online b { font-size: 9.6pt; }
+.small .back .online span { font-size: 7.4pt; }
+.small .back .fine { margin-top: .12in; font-size: 5.8pt; }
 </style>
 </head>
 <body>
@@ -109,39 +153,34 @@
   <div class="band">
     <img class="logo" src="../logos/lockup-on-dark.png" alt="PowerEdge">
     <div class="tag mono">Roofing &amp; home repair</div>
+    <h1 class="display">Hail was<br>reported<br>near your<br><em>home.</em></h1>
     <div class="bolt"></div>
   </div>
   <div class="body">
-    <h1 class="head"><span class="lead">Hail was reported near your home.</span>We&rsquo;ll inspect your roof free and put the answer in writing.</h1>
-
     <div class="record panel">
-      <div class="cap mono">Record of our visit</div>
+      <div class="cap mono">We stopped by</div>
+      <div class="row">
+        <div class="field short"><i></i><span>Date</span></div>
+        <div class="field"><i></i><span>Your PowerEdge rep</span></div>
+      </div>
       <div class="row">
         <div class="field"><i></i><span>Storm date</span></div>
-        <div class="field short"><i></i><span>Hail size reported, inches</span></div>
+        <div class="field mid"><i></i><span>Hail size reported, inches</span></div>
       </div>
-      <div class="row">
-        <div class="field"><i></i><span>Your PowerEdge rep</span></div>
-        <div class="field short"><i></i><span>We stopped by</span></div>
-      </div>
-      <div class="src mono">Source: National Weather Service storm reports</div>
+      <div class="src mono">Hail reports: National Weather Service</div>
     </div>
 
-    <ul class="proofs">
-      <li><span><b>Free, and the whole roof.</b> Photos and measurements of every slope, not a look from the driveway.</span></li>
-      <li><span><b>The answer in writing.</b> Even when the answer is that your roof is fine.</span></li>
-      <li><span><b>You decide what&rsquo;s next.</b> If there is damage, filing the claim is your call. We document it and meet your adjuster.</span></li>
-    </ul>
+    <p class="promise lede">Free roof inspection. <em>If your roof is fine, we&rsquo;ll say so in writing.</em></p>
 
     <div class="act panel">
       <div class="qr"><img src="qr-doorhanger.svg" alt=""></div>
       <div class="how">
         <div class="scan cap mono">Scan to book</div>
-        <b>Your free inspection, on a day that works for you.</b>
-        <span>We call before we head over.</span>
-        <div class="tel"><small>Or call or text</small>469-277-9594</div>
+        <b>Pick a day for your free inspection.</b>
+        <span>We&rsquo;ll call ahead.</span>
       </div>
     </div>
+    <div class="tel"><small>Or call or text</small><b>469-277-9594</b></div>
     <div class="fine"><span>Insured for $2,000,000 &middot; 1-year workmanship guarantee</span><span>poweredgetx.com</span></div>
   </div>
 </section>
@@ -150,25 +189,27 @@
   <div class="trim"></div><div class="safe"></div><div class="die"></div>
   <div class="body">
     <div class="bar"></div>
-    <h2 class="head"><span class="lead">Still answering</span>after the check clears.</h2>
-    <p class="sub">Roofing and home repair across North Texas, by our own crews.</p>
-
+    <div class="label mono">How it works</div>
     <ol class="steps">
-      <li><span><b>We inspect, free.</b> Photos and measurements of the whole roof.</span></li>
-      <li><span><b>You get the answer in writing.</b> If your roof is fine, we say so and leave it there.</span></li>
-      <li><span><b>You file any claim. We document it.</b> We meet your adjuster and never act as one. Your deductible stays yours: waiving it is a crime in Texas, so we never do.</span></li>
+      <li><span>We inspect the whole roof, free.</span></li>
+      <li><span>You get the answer in writing, even if your roof is fine.</span></li>
+      <li><span>If there&rsquo;s damage, you file the claim. <em>We document it and meet your adjuster.</em></span></li>
+      <li><span>Your deductible is yours. <em>Waiving it is a crime in Texas, so we don&rsquo;t.</em></span></li>
     </ol>
-    <p class="note">Hail damage is hard to see from the ground, and some policies give you as little as one year from the storm to file.</p>
 
     <div class="proof">
       <div><small class="mono">Insured</small><b>$2,000,000</b><span>liability coverage</span></div>
-      <div><small class="mono">Guarantee</small><b>1 year</b><span>workmanship, in writing</span></div>
-      <div><small class="mono">Google</small><b>4.7</b><span>rating</span></div>
+      <div><small class="mono">Guarantee</small><b>1 year</b><span>workmanship</span></div>
+      <div><small class="mono">Google</small><b>4.7</b><span>out of 5</span></div>
     </div>
 
     <div class="call">
-      <div class="num"><small>Call or text</small><div class="tel">469-277-9594</div></div>
-      <div class="qr"><img src="qr-doorhanger.svg" alt=""></div>
+      <small>Call or text</small>
+      <div class="num">469-277-9594</div>
+      <div class="online">
+        <div class="qr"><img src="qr-doorhanger.svg" alt=""></div>
+        <div><b>Or book online.</b><span>Scan, or go to poweredgetx.com</span></div>
+      </div>
     </div>
     <div class="fine"><span>Power Edge, LLC &middot; PO Box 600715, Dallas, TX 75206</span><span>poweredgetx.com</span></div>
     <div class="fine"><span>contact@poweredgetx.com</span><span>Roofing &amp; home repair &middot; North Texas</span></div>

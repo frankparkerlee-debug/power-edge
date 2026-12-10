@@ -4,10 +4,17 @@ Send the printer the plain PDF (`name.pdf`). The `-proof.pdf` has trim, safe-are
 
 | Piece | File | Finished size | Sides | Stock | Notes |
 |---|---|---|---|---|---|
-| Door hanger | `door-hanger.pdf` | 4.25 x 11 in | 2 (front light for writing, back dark) | 14 pt **uncoated or matte** | Standard 1.25 in hole, 1 in below top. Reps write on the front, so no gloss or UV coating: a ballpoint skips on it. |
+| Door hanger | `door-hanger.pdf` | 4.25 x 11 in | 2 (front light for writing, back dark) | 14 pt **uncoated or matte** | The large standard size. 1.25 in hole, 1 in below top. Reps write on the front, so no gloss or UV coating: a ballpoint skips on it. |
+| Door hanger, small | `door-hanger-3.5x8.5.pdf` | 3.5 x 8.5 in | 2, same art | 14 pt **uncoated or matte** | The other standard size, for vendors that only run 3.5 x 8.5. Same hole. |
 | Appointment card | `appointment-card.pdf` | 3.5 x 2 in | 2 (front white, back dark) | 16 pt **uncoated or matte** | Setter writes day, window, inspector and their own name on the white side. |
 | Yard sign | `yard-sign-24x18.pdf` | 24 x 18 in | 1 | 4 mm corrugated plastic | H-stake. Goes in the yard of a finished job, with the owner's OK. |
 | Banner | `banner-72x36.pdf` | 6 x 3 ft | 1 | 13 oz vinyl | Hemmed, grommets in the corners and every 2 ft. |
+
+## Door hanger: sizes and what "print ready" means here
+
+Door hangers come in two standard sizes and the art is built at both: **4.25 x 11 in** (PrintingForLess "large", 4over4) and **3.5 x 8.5 in** (PrintingForLess "small", UPrinting, 4over4). UPrinting also sells a 4 x 11; do not send the 4.25 file for it. Every vendor checked wants 0.125 in bleed, text at least 0.125 to 0.25 in inside the trim, a PDF, CMYK, 300 dpi or better, and nothing in the hang-hole area. None of them publish the hole diameter on the template page; the art keeps the top 1.9 in clear of everything but the dark field, so any standard die (1.25 or 1.375 in hole, slit or no slit) clears the logo. Ask the vendor for its die line if a proof shows the hole touching the logo.
+
+The print PDFs are **PDF/X-3:2002**: colors converted to CMYK (SWOP output intent), text converted to outlines, the logo flattened at 1200 ppi, trim box and bleed box set, no crop marks, no die line. The lime and green are outside the CMYK gamut and print duller than the screen preview; that is expected and the same at every vendor. Fonts are not an issue because there are none left in the file. If a vendor's preflight wants a plain PDF or RGB, the same file still works.
 
 The door hanger (December 2026 version) carries no photo: the back is type only, like the appointment card and the yard sign. The rep fills in the storm date, reported hail size, their name and the visit on the front, so keep the stock writable.
 
@@ -19,10 +26,10 @@ The artwork is built from `src/`: edit the `.html`, then run
 
 ```
 python3 print/src/build.py              # all pieces
-python3 print/src/build.py door-hanger  # one piece
+python3 print/src/build.py door-hanger  # one piece (door-hanger-3.5x8.5 is the small size)
 ```
 
-That regenerates the PDFs and the preview PNGs. Needs Google Chrome, Node 22+ and the Python packages `qrcode` and `Pillow`.
+That regenerates the PDFs and the preview PNGs. Needs Google Chrome, Node 22+ and the Python packages `qrcode` and `Pillow`. The PDF/X-3 step uses macOS and the Xcode command line tools (`src/pdfx3.swift` + `src/pdfx3.qfilter`); without them the build keeps Chrome's RGB PDF and says so in its output.
 
 ## Rules every piece follows
 
