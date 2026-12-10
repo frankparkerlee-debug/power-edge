@@ -28,11 +28,20 @@ SRC = Path(__file__).resolve().parent
 OUT = SRC.parent
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 CLAIM = "https://poweredgetx.com/roof-claim-check?utm_medium=qr&utm_campaign=claim&utm_source="
+# The door hanger books the inspection directly. /free-inspection posts the
+# landing URL's utm_* with the booking (BookInspection -> /api/appointments),
+# so a scan shows up as source doorhanger / medium qr / campaign hanger
+# with no site change. utm_source matches the /kit QR codes.
+HANGER = "https://poweredgetx.com/free-inspection?utm_source=doorhanger&utm_medium=qr&utm_campaign=hanger"
 
+# file: (url, error correction, quiet zone in modules)
+# The hanger carries its own 4-module quiet zone and level H (30% recoverable)
+# because it is the smallest code in the set and gets handled; the sign and
+# banner codes are large and sit inside white panels that are their quiet zone.
 QRS = {
-    "qr-doorhanger.svg": CLAIM + "doorhanger",
-    "qr-yardsign.svg": CLAIM + "yardsign",
-    "qr-banner.svg": CLAIM + "banner",
+    "qr-doorhanger.svg": (HANGER, qrcode.constants.ERROR_CORRECT_H, 4),
+    "qr-yardsign.svg": (CLAIM + "yardsign", qrcode.constants.ERROR_CORRECT_M, 0),
+    "qr-banner.svg": (CLAIM + "banner", qrcode.constants.ERROR_CORRECT_M, 0),
 }
 
 # name: (page width in, page height in, side names, preview scale)
@@ -45,8 +54,8 @@ PIECES = {
 
 
 def make_qrs():
-    for name, url in QRS.items():
-        qr = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M, border=0, box_size=10)
+    for name, (url, level, border) in QRS.items():
+        qr = qrcode.QRCode(error_correction=level, border=border, box_size=10)
         qr.add_data(url)
         qr.make(fit=True)
         img = qr.make_image(image_factory=qrcode.image.svg.SvgPathImage)

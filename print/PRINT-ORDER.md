@@ -9,9 +9,9 @@ Send the printer the plain PDF (`name.pdf`). The `-proof.pdf` has trim, safe-are
 | Yard sign | `yard-sign-24x18.pdf` | 24 x 18 in | 1 | 4 mm corrugated plastic | H-stake. Goes in the yard of a finished job, with the owner's OK. |
 | Banner | `banner-72x36.pdf` | 6 x 3 ft | 1 | 13 oz vinyl | Hemmed, grommets in the corners and every 2 ft. |
 
-The door hanger back uses the finished-roof photo from the website (`public/photos/new-roof.jpg`) as a placeholder. Swap in a real PowerEdge job photo before a large run: one line in `src/door-hanger.html`.
+The door hanger (December 2026 version) carries no photo: the back is type only, like the appointment card and the yard sign. The rep fills in the storm date, reported hail size, their name and the visit on the front, so keep the stock writable.
 
-QR codes all go to poweredgetx.com/roof-claim-check, each tagged with its own source (door hanger, yard sign, banner), so scans show up separately in analytics.
+QR codes: the door hanger goes to poweredgetx.com/free-inspection (books the inspection directly) tagged utm_source=doorhanger, utm_medium=qr, utm_campaign=hanger, which the booking widget records with the appointment. The yard sign and banner go to poweredgetx.com/roof-claim-check, each tagged with its own source, so scans show up separately in analytics. The URLs live at the top of `src/build.py`.
 
 ## Changing a piece
 
