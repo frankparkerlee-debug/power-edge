@@ -129,6 +129,12 @@ def make_qrs():
         qr.make(fit=True)
         img = qr.make_image(image_factory=qrcode.image.svg.SvgPathImage)
         img.save(str(SRC / name))
+    # The hanger's code as a plain PNG too, for sharing with the team: same
+    # URL and attribution as the printed one, black on white, quiet zone kept.
+    qr = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_H, border=4, box_size=24)
+    qr.add_data(HANGER)
+    qr.make(fit=True)
+    qr.make_image(fill_color="black", back_color="white").save(str(OUT / "qr-doorhanger.png"))
 
 
 PDFX_FILTER = SRC / "pdfx3.qfilter"
